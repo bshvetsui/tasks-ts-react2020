@@ -1,0 +1,145 @@
+import React from 'react';
+import { Draggable } from 'react-beautiful-dnd';
+import styled from 'styled-components';
+import { format, isPast } from 'date-fns';
+import { ru } from 'date-fns/locale';
+import { TaskItem, LabelInfo, PriorityFilter, Priority } from '../types/board';
+
+interface TaskCardProps {
+  task: TaskItem;
+  index: number;
+  labelLookup: Record<string, LabelInfo>;
+  onClick: (taskId: string) => void;
+  activePriority: PriorityFilter;
+}
+
+const CardShell = styled.div<{ $isDragging: boolean; $dimmed: boolean; $priority: Priority }>`
+  background: ${({ theme }) => theme.colors.surface};
+  border: 1px solid ${({ theme }) => theme.colors.border};
+  border-left: 4px solid transparent;
+  border-left-color: ${({ theme, $priority }) => {
+    if ($priority === 'high') {
+      return theme.colors.danger;
+    }
+    if ($priority === 'medium') {
+      return theme.colors.accent;
+    }
+    return theme.colors.success;
+  }};
+  border-radius: 8px;
+  padding: 12px;
+  margin-bottom: 12px;
+  cursor: pointer;
+  opacity: ${({ $dimmed }) => ($dimmed ? 0.5 : 1)};
+  box-shadow: ${({ $isDragging }) => ($isDragging ? '0 10px 30px rgba(0,0,0,0.35)' : '0 4px 12px rgba(0,0,0,0.2)')};
+  transition: transform 0.15s ease, border-color 0.2s ease;
+
+  &:hover {
+    transform: translateY(-2px);
+  }
+`;
+
+const Title = styled.div`
+  font-weight: 600;
+  margin-bottom: 6px;
+`;
+
+const Description = styled.div`
+  font-size: 13px;
+  color: ${({ theme }) => theme.colors.textMuted};
+  margin-bottom: 10px;
+`;
+
+const MetaRow = styled.div`
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 12px;
+  color: ${({ theme }) => theme.colors.textMuted};
+`;
+
+const Labels = styled.div`
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 8px;
+`;
+
+const LabelTag = styled.span<{ $color: string }>`
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+  background-color: ${({ $color }) => $color};
+  color: #0f172a;
+`;
+
+const PriorityBadge = styled.span<{ $priority: string }>`
+  padding: 2px 10px;
+  border-radius: 999px;
+  text-transform: uppercase;
+  font-size: 10px;
+  letter-spacing: 0.04em;
+  font-weight: 700;
+  background: ${({ theme, $priority }) => {
+    if ($priority === 'high') {
+      return theme.colors.danger;
+    }
+    if ($priority === 'medium') {
+      return theme.colors.accent;
+    }
+    return theme.colors.surfaceAlt;
+  }};
+  color: #000;
+`;
+
+const Deadline = styled.span<{ $overdue: boolean }>`
+  font-weight: 600;
+  color: ${({ theme, $overdue }) => ($overdue ? theme.colors.danger : theme.colors.textMuted)};
+`;
+
+const TaskCardComponent: React.FC<TaskCardProps> = ({ task, index, labelLookup, onClick, activePriority }) => {
+  const formattedDeadline = format(new Date(task.deadline), 'd MMM', { locale: ru });
+  const overdue = isPast(new Date(task.deadline));
+  const dimmed = activePriority !== 'all' && task.priority !== activePriority;
+
+  return (
+    <Draggable draggableId={task.id} index={index}>
+      {(provided, snapshot) => (
+        <CardShell
+          ref={provided.innerRef}
+          {...provided.draggableProps}
+          {...provided.dragHandleProps}
+          $isDragging={snapshot.isDragging}
+          $dimmed={dimmed}
+          $priority={task.priority}
+          onClick={() => onClick(task.id)}
+        >
+          <Title>{task.title}</Title>
+          <Description>{task.description}</Description>
+          {task.labels.length > 0 && (
+            <Labels>
+              {task.labels.map((labelId) => {
+                const label = labelLookup[labelId];
+                if (!label) {
+                  return null;
+                }
+                return (
+                  <LabelTag key={label.id} $color={label.color}>
+                    {label.name}
+                  </LabelTag>
+                );
+              })}
+            </Labels>
+          )}
+          <MetaRow>
+            <PriorityBadge $priority={task.priority}>{task.priority}</PriorityBadge>
+            <Deadline $overdue={overdue}>{formattedDeadline}</Deadline>
+          </MetaRow>
+        </CardShell>
+      )}
+    </Draggable>
+  );
+};
+
+export const TaskCard = React.memo(TaskCardComponent);

@@ -1,0 +1,28 @@
+export type Priority = 'low' | 'medium' | 'high';
+
+export type PriorityFilter = Priority | 'all';
+
+export interface LabelInfo {
+  id: string;
+  name: string;
+  color: string;
+}
+
+export interface TaskItem {
+  id: string;
+  title: string;
+  description: string;
+  priority: Priority;
+  deadline: string;
+  labels: string[];
+}
+
+export interface Column {
+  id: string;
+  title: string;
+  tasks: TaskItem[];
+}
+
+export interface BoardState {
+  columns: Column[];
+}

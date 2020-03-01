@@ -1,0 +1,177 @@
+import React, { useCallback, useMemo, useState } from 'react';
+import styled from 'styled-components';
+import { DragDropContext, DropResult } from 'react-beautiful-dnd';
+import { HotKeys } from 'react-hotkeys';
+import { useImmer } from 'use-immer';
+import { v4 as uuid } from 'uuid';
+import { Board } from './components/Board';
+import { Toolbar } from './components/Toolbar';
+import { TaskModal } from './components/TaskModal';
+import { labels } from './mocks/labels';
+import { initialBoard } from './mocks/board';
+import { BoardState, TaskItem, PriorityFilter, LabelInfo } from './types/board';
+
+const Page = styled.main`
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 32px 24px 80px;
+`;
+
+const Header = styled.header`
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 24px;
+`;
+
+const Title = styled.h1`
+  margin: 0;
+`;
+
+const Subtitle = styled.p`
+  margin: 0;
+  color: ${({ theme }) => theme.colors.textMuted};
+`;
+
+const keyMap = {
+  NEW_TASK: 'n',
+  CLOSE_MODAL: ['esc'],
+};
+
+const findTaskById = (state: BoardState, taskId: string): TaskItem | undefined => {
+  for (const column of state.columns) {
+    const candidate = column.tasks.find((task) => task.id === taskId);
+    if (candidate) {
+      return candidate;
+    }
+  }
+  return undefined;
+};
+
+const App: React.FC = () => {
+  const [board, updateBoard] = useImmer<BoardState>(initialBoard);
+  const [modalTaskId, setModalTaskId] = useState<string | null>(null);
+  const [priorityFilter, setPriorityFilter] = useState<PriorityFilter>('all');
+  const [isCreating, setIsCreating] = useState(false);
+  const [draftTask, setDraftTask] = useState<TaskItem | null>(null);
+
+  const labelLookup = useMemo(() => labels.reduce<Record<string, LabelInfo>>((acc, label) => {
+    acc[label.id] = label;
+    return acc;
+  }, {}), []);
+
+  const activeTask = useMemo(() => {
+    if (draftTask) {
+      return draftTask;
+    }
+    if (!modalTaskId) {
+      return null;
+    }
+    return findTaskById(board, modalTaskId) ?? null;
+  }, [board, modalTaskId, draftTask]);
+
+  const handleDragEnd = useCallback((result: DropResult) => {
+    const { destination, source } = result;
+    if (!destination) {
+      return;
+    }
+
+    if (destination.droppableId === source.droppableId && destination.index === source.index) {
+      return;
+    }
+
+    updateBoard((draft) => {
+      // Перетаскивание между колонками сохраняем через useImmer без ручных копий
+      const sourceColumn = draft.columns.find((column) => column.id === source.droppableId);
+      const destinationColumn = draft.columns.find((column) => column.id === destination.droppableId);
+      if (!sourceColumn || !destinationColumn) {
+        return;
+      }
+      const [movedTask] = sourceColumn.tasks.splice(source.index, 1);
+      destinationColumn.tasks.splice(destination.index, 0, movedTask);
+    });
+  }, [updateBoard]);
+
+  const handleTaskClick = useCallback((taskId: string) => {
+    setModalTaskId(taskId);
+    setIsCreating(false);
+    setDraftTask(null);
+  }, []);
+
+  const handleModalClose = useCallback(() => {
+    setModalTaskId(null);
+    setDraftTask(null);
+    setIsCreating(false);
+  }, []);
+
+  const handlePriorityFilterChange = useCallback((value: PriorityFilter) => {
+    setPriorityFilter(value);
+  }, []);
+
+  const handleModalSave = useCallback((updatedTask: TaskItem) => {
+    updateBoard((draft) => {
+      if (isCreating) {
+        const targetColumn = draft.columns[0];
+        targetColumn.tasks.unshift(updatedTask);
+      } else {
+        for (const column of draft.columns) {
+          const index = column.tasks.findIndex((task) => task.id === updatedTask.id);
+          if (index >= 0) {
+            column.tasks[index] = updatedTask;
+            break;
+          }
+        }
+      }
+    });
+    handleModalClose();
+  }, [handleModalClose, isCreating, updateBoard]);
+
+  const handleCreateTask = useCallback(() => {
+    const newTask: TaskItem = {
+      id: uuid(),
+      title: 'Новая задача',
+      description: 'Опишите задачу подробнее',
+      priority: 'medium',
+      deadline: new Date().toISOString(),
+      labels: [],
+    };
+    setDraftTask(newTask);
+    setModalTaskId(newTask.id);
+    setIsCreating(true);
+  }, []);
+
+  const handlers = useMemo(() => ({
+    NEW_TASK: () => handleCreateTask(),
+    CLOSE_MODAL: () => handleModalClose(),
+  }), [handleCreateTask, handleModalClose]);
+
+  return (
+    <HotKeys keyMap={keyMap} handlers={handlers} allowChanges>
+      <Page>
+        <Header>
+          <Title>Task Board</Title>
+          <Subtitle>Клавиша N — создать задачу, Esc — закрыть всплывающее окно</Subtitle>
+        </Header>
+        <Toolbar
+          onCreateTask={handleCreateTask}
+          priorityFilter={priorityFilter}
+          onPriorityFilterChange={handlePriorityFilterChange}
+        />
+        <DragDropContext onDragEnd={handleDragEnd}>
+          <Board columns={board.columns} labelLookup={labelLookup} onTaskClick={handleTaskClick} activePriority={priorityFilter} />
+        </DragDropContext>
+        {activeTask && (
+          <TaskModal
+            isOpen={Boolean(modalTaskId)}
+            task={activeTask}
+            labels={labels}
+            onClose={handleModalClose}
+            onSave={handleModalSave}
+          />
+        )}
+      </Page>
+    </HotKeys>
+  );
+};
+
+export default App;
