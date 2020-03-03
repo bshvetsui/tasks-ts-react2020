@@ -7,9 +7,11 @@ import { v4 as uuid } from 'uuid';
 import { Board } from './components/Board';
 import { Toolbar } from './components/Toolbar';
 import { TaskModal } from './components/TaskModal';
+import { SummaryBar } from './components/SummaryBar';
 import { labels } from './mocks/labels';
 import { initialBoard } from './mocks/board';
 import { BoardState, TaskItem, PriorityFilter, LabelInfo } from './types/board';
+import { useBoardMetrics } from './hooks/useBoardMetrics';
 
 const Page = styled.main`
   max-width: 1200px;
@@ -59,6 +61,8 @@ const App: React.FC = () => {
     acc[label.id] = label;
     return acc;
   }, {}), []);
+
+  const metrics = useBoardMetrics(board);
 
   const activeTask = useMemo(() => {
     if (draftTask) {
@@ -152,6 +156,7 @@ const App: React.FC = () => {
           <Title>Task Board</Title>
           <Subtitle>Клавиша N — создать задачу, Esc — закрыть всплывающее окно</Subtitle>
         </Header>
+        <SummaryBar metrics={metrics} />
         <Toolbar
           onCreateTask={handleCreateTask}
           priorityFilter={priorityFilter}
