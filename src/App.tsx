@@ -8,6 +8,7 @@ import { Board } from './components/Board';
 import { Toolbar } from './components/Toolbar';
 import { TaskModal } from './components/TaskModal';
 import { SummaryBar } from './components/SummaryBar';
+import { LabelFilter } from './components/LabelFilter';
 import { labels } from './mocks/labels';
 import { initialBoard } from './mocks/board';
 import { BoardState, TaskItem, PriorityFilter, LabelInfo } from './types/board';
@@ -56,6 +57,7 @@ const App: React.FC = () => {
   const [priorityFilter, setPriorityFilter] = useState<PriorityFilter>('all');
   const [isCreating, setIsCreating] = useState(false);
   const [draftTask, setDraftTask] = useState<TaskItem | null>(null);
+  const [selectedLabels, setSelectedLabels] = useState<string[]>([]);
 
   const labelLookup = useMemo(() => labels.reduce<Record<string, LabelInfo>>((acc, label) => {
     acc[label.id] = label;
@@ -63,6 +65,16 @@ const App: React.FC = () => {
   }, {}), []);
 
   const metrics = useBoardMetrics(board);
+
+  const visibleColumns = useMemo(() => board.columns.map((column) => ({
+    ...column,
+    tasks: column.tasks.filter((task) => {
+      if (selectedLabels.length > 0 && !selectedLabels.every((labelId) => task.labels.includes(labelId))) {
+        return false;
+      }
+      return true;
+    }),
+  })), [board, selectedLabels]);
 
   const activeTask = useMemo(() => {
     if (draftTask) {
@@ -112,6 +124,10 @@ const App: React.FC = () => {
     setPriorityFilter(value);
   }, []);
 
+  const handleLabelToggle = useCallback((labelId: string) => {
+    setSelectedLabels((prev) => (prev.includes(labelId) ? prev.filter((id) => id !== labelId) : [...prev, labelId]));
+  }, []);
+
   const handleModalSave = useCallback((updatedTask: TaskItem) => {
     updateBoard((draft) => {
       if (isCreating) {
@@ -157,13 +173,14 @@ const App: React.FC = () => {
           <Subtitle>Клавиша N — создать задачу, Esc — закрыть всплывающее окно</Subtitle>
         </Header>
         <SummaryBar metrics={metrics} />
+        <LabelFilter labels={labels} selected={selectedLabels} onToggle={handleLabelToggle} />
         <Toolbar
           onCreateTask={handleCreateTask}
           priorityFilter={priorityFilter}
           onPriorityFilterChange={handlePriorityFilterChange}
         />
         <DragDropContext onDragEnd={handleDragEnd}>
-          <Board columns={board.columns} labelLookup={labelLookup} onTaskClick={handleTaskClick} activePriority={priorityFilter} />
+          <Board columns={visibleColumns} labelLookup={labelLookup} onTaskClick={handleTaskClick} activePriority={priorityFilter} />
         </DragDropContext>
         {activeTask && (
           <TaskModal
