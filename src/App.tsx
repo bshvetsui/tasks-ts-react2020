@@ -9,6 +9,7 @@ import { Toolbar } from './components/Toolbar';
 import { TaskModal } from './components/TaskModal';
 import { SummaryBar } from './components/SummaryBar';
 import { LabelFilter } from './components/LabelFilter';
+import { SearchInput } from './components/SearchInput';
 import { labels } from './mocks/labels';
 import { initialBoard } from './mocks/board';
 import { BoardState, TaskItem, PriorityFilter, LabelInfo } from './types/board';
@@ -58,6 +59,7 @@ const App: React.FC = () => {
   const [isCreating, setIsCreating] = useState(false);
   const [draftTask, setDraftTask] = useState<TaskItem | null>(null);
   const [selectedLabels, setSelectedLabels] = useState<string[]>([]);
+  const [searchQuery, setSearchQuery] = useState('');
 
   const labelLookup = useMemo(() => labels.reduce<Record<string, LabelInfo>>((acc, label) => {
     acc[label.id] = label;
@@ -66,15 +68,20 @@ const App: React.FC = () => {
 
   const metrics = useBoardMetrics(board);
 
+  const normalizedQuery = searchQuery.trim().toLowerCase();
+
   const visibleColumns = useMemo(() => board.columns.map((column) => ({
     ...column,
     tasks: column.tasks.filter((task) => {
       if (selectedLabels.length > 0 && !selectedLabels.every((labelId) => task.labels.includes(labelId))) {
         return false;
       }
+      if (normalizedQuery && !`${task.title} ${task.description}`.toLowerCase().includes(normalizedQuery)) {
+        return false;
+      }
       return true;
     }),
-  })), [board, selectedLabels]);
+  })), [board, selectedLabels, normalizedQuery]);
 
   const activeTask = useMemo(() => {
     if (draftTask) {
@@ -173,6 +180,7 @@ const App: React.FC = () => {
           <Subtitle>Клавиша N — создать задачу, Esc — закрыть всплывающее окно</Subtitle>
         </Header>
         <SummaryBar metrics={metrics} />
+        <SearchInput value={searchQuery} onChange={setSearchQuery} />
         <LabelFilter labels={labels} selected={selectedLabels} onToggle={handleLabelToggle} />
         <Toolbar
           onCreateTask={handleCreateTask}
