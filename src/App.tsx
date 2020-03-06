@@ -60,6 +60,7 @@ const App: React.FC = () => {
   const [draftTask, setDraftTask] = useState<TaskItem | null>(null);
   const [selectedLabels, setSelectedLabels] = useState<string[]>([]);
   const [searchQuery, setSearchQuery] = useState('');
+  const [collapsedColumns, setCollapsedColumns] = useState<Record<string, boolean>>({});
 
   const labelLookup = useMemo(() => labels.reduce<Record<string, LabelInfo>>((acc, label) => {
     acc[label.id] = label;
@@ -135,6 +136,10 @@ const App: React.FC = () => {
     setSelectedLabels((prev) => (prev.includes(labelId) ? prev.filter((id) => id !== labelId) : [...prev, labelId]));
   }, []);
 
+  const handleColumnCollapseToggle = useCallback((columnId: string) => {
+    setCollapsedColumns((prev) => ({ ...prev, [columnId]: !prev[columnId] }));
+  }, []);
+
   const handleModalSave = useCallback((updatedTask: TaskItem) => {
     updateBoard((draft) => {
       if (isCreating) {
@@ -188,7 +193,14 @@ const App: React.FC = () => {
           onPriorityFilterChange={handlePriorityFilterChange}
         />
         <DragDropContext onDragEnd={handleDragEnd}>
-          <Board columns={visibleColumns} labelLookup={labelLookup} onTaskClick={handleTaskClick} activePriority={priorityFilter} />
+          <Board
+            columns={visibleColumns}
+            labelLookup={labelLookup}
+            onTaskClick={handleTaskClick}
+            activePriority={priorityFilter}
+            collapsedColumns={collapsedColumns}
+            onToggleCollapse={handleColumnCollapseToggle}
+          />
         </DragDropContext>
         {activeTask && (
           <TaskModal
