@@ -8,6 +8,8 @@ interface BoardProps {
   labelLookup: Record<string, LabelInfo>;
   onTaskClick: (taskId: string) => void;
   activePriority: PriorityFilter;
+  collapsedColumns?: Record<string, boolean>;
+  onToggleCollapse?: (columnId: string) => void;
 }
 
 const BoardShell = styled.div`
@@ -17,7 +19,14 @@ const BoardShell = styled.div`
   width: 100%;
 `;
 
-export const Board: React.FC<BoardProps> = ({ columns, labelLookup, onTaskClick, activePriority }) => (
+export const Board: React.FC<BoardProps> = ({
+  columns,
+  labelLookup,
+  onTaskClick,
+  activePriority,
+  collapsedColumns,
+  onToggleCollapse,
+}) => (
   <BoardShell>
     {columns.map((column) => (
       <Column
@@ -26,6 +35,8 @@ export const Board: React.FC<BoardProps> = ({ columns, labelLookup, onTaskClick,
         labelLookup={labelLookup}
         onTaskClick={onTaskClick}
         activePriority={activePriority}
+        collapsed={Boolean(collapsedColumns?.[column.id])}
+        onToggleCollapse={onToggleCollapse}
       />
     ))}
   </BoardShell>

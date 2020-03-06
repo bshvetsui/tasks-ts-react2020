@@ -9,6 +9,8 @@ interface ColumnProps {
   labelLookup: Record<string, LabelInfo>;
   onTaskClick: (taskId: string) => void;
   activePriority: PriorityFilter;
+  collapsed?: boolean;
+  onToggleCollapse?: (columnId: string) => void;
 }
 
 const ColumnShell = styled.div`
@@ -38,6 +40,15 @@ const Counter = styled.span`
   color: ${({ theme }) => theme.colors.textMuted};
 `;
 
+const CollapseButton = styled.button`
+  border: none;
+  background: transparent;
+  color: ${({ theme }) => theme.colors.textMuted};
+  cursor: pointer;
+  font-size: 12px;
+  margin-left: 8px;
+`;
+
 const TasksPlaceholder = styled.div<{ $isDraggingOver: boolean }>`
   flex: 1;
   min-height: 40px;
@@ -46,32 +57,48 @@ const TasksPlaceholder = styled.div<{ $isDraggingOver: boolean }>`
   padding: 4px;
 `;
 
-export const Column: React.FC<ColumnProps> = ({ column, labelLookup, onTaskClick, activePriority }) => (
+export const Column: React.FC<ColumnProps> = ({
+  column,
+  labelLookup,
+  onTaskClick,
+  activePriority,
+  collapsed = false,
+  onToggleCollapse,
+}) => (
   <ColumnShell>
     <ColumnHeader>
       <Title>{column.title}</Title>
-      <Counter>{column.tasks.length}</Counter>
+      <div>
+        <Counter>{column.tasks.length}</Counter>
+        {onToggleCollapse && (
+          <CollapseButton type="button" onClick={() => onToggleCollapse(column.id)}>
+            {collapsed ? 'Развернуть' : 'Свернуть'}
+          </CollapseButton>
+        )}
+      </div>
     </ColumnHeader>
-    <Droppable droppableId={column.id}>
-      {(provided, snapshot) => (
-        <TasksPlaceholder
-          ref={provided.innerRef}
-          {...provided.droppableProps}
-          $isDraggingOver={snapshot.isDraggingOver}
-        >
-          {column.tasks.map((task, index) => (
-            <TaskCard
-              key={task.id}
-              task={task}
-              index={index}
-              labelLookup={labelLookup}
-              onClick={onTaskClick}
-              activePriority={activePriority}
-            />
-          ))}
-          {provided.placeholder}
-        </TasksPlaceholder>
-      )}
-    </Droppable>
+    {!collapsed && (
+      <Droppable droppableId={column.id}>
+        {(provided, snapshot) => (
+          <TasksPlaceholder
+            ref={provided.innerRef}
+            {...provided.droppableProps}
+            $isDraggingOver={snapshot.isDraggingOver}
+          >
+            {column.tasks.map((task, index) => (
+              <TaskCard
+                key={task.id}
+                task={task}
+                index={index}
+                labelLookup={labelLookup}
+                onClick={onTaskClick}
+                activePriority={activePriority}
+              />
+            ))}
+            {provided.placeholder}
+          </TasksPlaceholder>
+        )}
+      </Droppable>
+    )}
   </ColumnShell>
 );
