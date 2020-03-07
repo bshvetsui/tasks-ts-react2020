@@ -15,6 +15,7 @@ export interface TaskItem {
   priority: Priority;
   deadline: string;
   labels: string[];
+  completed: boolean;
 }
 
 export interface Column {

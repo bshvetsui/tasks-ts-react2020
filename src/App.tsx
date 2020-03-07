@@ -166,6 +166,7 @@ const App: React.FC = () => {
       priority: 'medium',
       deadline: new Date().toISOString(),
       labels: [],
+      completed: false,
     };
     setDraftTask(newTask);
     setModalTaskId(newTask.id);
