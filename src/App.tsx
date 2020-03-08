@@ -140,6 +140,18 @@ const App: React.FC = () => {
     setCollapsedColumns((prev) => ({ ...prev, [columnId]: !prev[columnId] }));
   }, []);
 
+  const handleToggleComplete = useCallback((taskId: string) => {
+    updateBoard((draft) => {
+      for (const column of draft.columns) {
+        const task = column.tasks.find((item) => item.id === taskId);
+        if (task) {
+          task.completed = !task.completed;
+          break;
+        }
+      }
+    });
+  }, [updateBoard]);
+
   const handleModalSave = useCallback((updatedTask: TaskItem) => {
     updateBoard((draft) => {
       if (isCreating) {
@@ -201,6 +213,7 @@ const App: React.FC = () => {
             activePriority={priorityFilter}
             collapsedColumns={collapsedColumns}
             onToggleCollapse={handleColumnCollapseToggle}
+            onToggleComplete={handleToggleComplete}
           />
         </DragDropContext>
         {activeTask && (
