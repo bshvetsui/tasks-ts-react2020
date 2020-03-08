@@ -11,6 +11,7 @@ interface ColumnProps {
   activePriority: PriorityFilter;
   collapsed?: boolean;
   onToggleCollapse?: (columnId: string) => void;
+  onToggleComplete?: (taskId: string) => void;
 }
 
 const ColumnShell = styled.div`
@@ -64,6 +65,7 @@ export const Column: React.FC<ColumnProps> = ({
   activePriority,
   collapsed = false,
   onToggleCollapse,
+  onToggleComplete,
 }) => (
   <ColumnShell>
     <ColumnHeader>
@@ -93,6 +95,7 @@ export const Column: React.FC<ColumnProps> = ({
                 labelLookup={labelLookup}
                 onClick={onTaskClick}
                 activePriority={activePriority}
+                onToggleComplete={onToggleComplete}
               />
             ))}
             {provided.placeholder}

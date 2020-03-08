@@ -11,6 +11,7 @@ interface TaskCardProps {
   labelLookup: Record<string, LabelInfo>;
   onClick: (taskId: string) => void;
   activePriority: PriorityFilter;
+  onToggleComplete?: (taskId: string) => void;
 }
 
 const CardShell = styled.div<{ $isDragging: boolean; $dimmed: boolean; $priority: Priority }>`
@@ -39,9 +40,11 @@ const CardShell = styled.div<{ $isDragging: boolean; $dimmed: boolean; $priority
   }
 `;
 
-const Title = styled.div`
+const Title = styled.div<{ $completed: boolean }>`
   font-weight: 600;
   margin-bottom: 6px;
+  text-decoration: ${({ $completed }) => ($completed ? 'line-through' : 'none')};
+  color: ${({ $completed, theme }) => ($completed ? theme.colors.textMuted : theme.colors.textPrimary)};
 `;
 
 const Description = styled.div`
@@ -98,7 +101,14 @@ const Deadline = styled.span<{ $overdue: boolean }>`
   color: ${({ theme, $overdue }) => ($overdue ? theme.colors.danger : theme.colors.textMuted)};
 `;
 
-const TaskCardComponent: React.FC<TaskCardProps> = ({ task, index, labelLookup, onClick, activePriority }) => {
+const TaskCardComponent: React.FC<TaskCardProps> = ({
+  task,
+  index,
+  labelLookup,
+  onClick,
+  activePriority,
+  onToggleComplete,
+}) => {
   const formattedDeadline = format(new Date(task.deadline), 'd MMM', { locale: ru });
   const overdue = isPast(new Date(task.deadline));
   const dimmed = activePriority !== 'all' && task.priority !== activePriority;
@@ -115,7 +125,21 @@ const TaskCardComponent: React.FC<TaskCardProps> = ({ task, index, labelLookup, 
           $priority={task.priority}
           onClick={() => onClick(task.id)}
         >
-          <Title>{task.title}</Title>
+          <ActionRow>
+            <Title $completed={task.completed}>{task.title}</Title>
+            {onToggleComplete && (
+              <CompleteButton
+                type="button"
+                $completed={task.completed}
+                onClick={(event) => {
+                  event.stopPropagation();
+                  onToggleComplete(task.id);
+                }}
+              >
+                {task.completed ? 'Готово' : 'Сделать'}
+              </CompleteButton>
+            )}
+          </ActionRow>
           <Description>{task.description}</Description>
           {task.labels.length > 0 && (
             <Labels>
@@ -143,3 +167,19 @@ const TaskCardComponent: React.FC<TaskCardProps> = ({ task, index, labelLookup, 
 };
 
 export const TaskCard = React.memo(TaskCardComponent);
+const ActionRow = styled.div`
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+`;
+
+const CompleteButton = styled.button<{ $completed: boolean }>`
+  border: 1px solid ${({ theme }) => theme.colors.border};
+  border-radius: 8px;
+  padding: 4px 10px;
+  background: ${({ $completed, theme }) => ($completed ? theme.colors.success : 'transparent')};
+  color: ${({ $completed }) => ($completed ? '#0f172a' : 'inherit')};
+  cursor: pointer;
+  font-size: 11px;
+`;

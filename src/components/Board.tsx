@@ -10,6 +10,7 @@ interface BoardProps {
   activePriority: PriorityFilter;
   collapsedColumns?: Record<string, boolean>;
   onToggleCollapse?: (columnId: string) => void;
+  onToggleComplete?: (taskId: string) => void;
 }
 
 const BoardShell = styled.div`
@@ -26,6 +27,7 @@ export const Board: React.FC<BoardProps> = ({
   activePriority,
   collapsedColumns,
   onToggleCollapse,
+  onToggleComplete,
 }) => (
   <BoardShell>
     {columns.map((column) => (
@@ -37,6 +39,7 @@ export const Board: React.FC<BoardProps> = ({
         activePriority={activePriority}
         collapsed={Boolean(collapsedColumns?.[column.id])}
         onToggleCollapse={onToggleCollapse}
+        onToggleComplete={onToggleComplete}
       />
     ))}
   </BoardShell>
