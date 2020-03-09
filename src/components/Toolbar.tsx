@@ -6,6 +6,8 @@ interface ToolbarProps {
   onCreateTask: () => void;
   priorityFilter: PriorityFilter;
   onPriorityFilterChange: (value: PriorityFilter) => void;
+  showCompletedOnly?: boolean;
+  onToggleCompletedOnly?: () => void;
 }
 
 const Bar = styled.div`
@@ -45,7 +47,22 @@ const Button = styled.button`
   }
 `;
 
-export const Toolbar: React.FC<ToolbarProps> = ({ onCreateTask, priorityFilter, onPriorityFilterChange }) => (
+const ToggleCompleted = styled.button<{ $active: boolean }>`
+  border-radius: 8px;
+  padding: 6px 12px;
+  border: 1px solid ${({ theme }) => theme.colors.border};
+  background: ${({ $active, theme }) => ($active ? theme.colors.surfaceAlt : 'transparent')};
+  color: ${({ $active, theme }) => ($active ? theme.colors.textPrimary : theme.colors.textMuted)};
+  cursor: pointer;
+`;
+
+export const Toolbar: React.FC<ToolbarProps> = ({
+  onCreateTask,
+  priorityFilter,
+  onPriorityFilterChange,
+  showCompletedOnly = false,
+  onToggleCompletedOnly,
+}) => (
   <Bar>
     <FilterGroup>
       <span>Приоритет:</span>
@@ -55,6 +72,11 @@ export const Toolbar: React.FC<ToolbarProps> = ({ onCreateTask, priorityFilter, 
         <option value="medium">Medium</option>
         <option value="low">Low</option>
       </Select>
+      {onToggleCompletedOnly && (
+        <ToggleCompleted type="button" $active={showCompletedOnly} onClick={onToggleCompletedOnly}>
+          Только завершенные
+        </ToggleCompleted>
+      )}
     </FilterGroup>
     <Button type="button" onClick={onCreateTask}>
       Новая задача
