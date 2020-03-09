@@ -61,6 +61,7 @@ const App: React.FC = () => {
   const [selectedLabels, setSelectedLabels] = useState<string[]>([]);
   const [searchQuery, setSearchQuery] = useState('');
   const [collapsedColumns, setCollapsedColumns] = useState<Record<string, boolean>>({});
+  const [showCompletedOnly, setShowCompletedOnly] = useState(false);
 
   const labelLookup = useMemo(() => labels.reduce<Record<string, LabelInfo>>((acc, label) => {
     acc[label.id] = label;
@@ -80,9 +81,12 @@ const App: React.FC = () => {
       if (normalizedQuery && !`${task.title} ${task.description}`.toLowerCase().includes(normalizedQuery)) {
         return false;
       }
+      if (showCompletedOnly && !task.completed) {
+        return false;
+      }
       return true;
     }),
-  })), [board, selectedLabels, normalizedQuery]);
+  })), [board, selectedLabels, normalizedQuery, showCompletedOnly]);
 
   const activeTask = useMemo(() => {
     if (draftTask) {
@@ -138,6 +142,10 @@ const App: React.FC = () => {
 
   const handleColumnCollapseToggle = useCallback((columnId: string) => {
     setCollapsedColumns((prev) => ({ ...prev, [columnId]: !prev[columnId] }));
+  }, []);
+
+  const handleCompletedFilterToggle = useCallback(() => {
+    setShowCompletedOnly((prev) => !prev);
   }, []);
 
   const handleToggleComplete = useCallback((taskId: string) => {
@@ -204,6 +212,8 @@ const App: React.FC = () => {
           onCreateTask={handleCreateTask}
           priorityFilter={priorityFilter}
           onPriorityFilterChange={handlePriorityFilterChange}
+          showCompletedOnly={showCompletedOnly}
+          onToggleCompletedOnly={handleCompletedFilterToggle}
         />
         <DragDropContext onDragEnd={handleDragEnd}>
           <Board
