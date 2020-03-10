@@ -1,4 +1,4 @@
-import React, { useCallback, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import styled from 'styled-components';
 import { DragDropContext, DropResult } from 'react-beautiful-dnd';
 import { HotKeys } from 'react-hotkeys';
@@ -14,6 +14,7 @@ import { labels } from './mocks/labels';
 import { initialBoard } from './mocks/board';
 import { BoardState, TaskItem, PriorityFilter, LabelInfo } from './types/board';
 import { useBoardMetrics } from './hooks/useBoardMetrics';
+import { loadBoardState, saveBoardState } from './utils/storage';
 
 const Page = styled.main`
   max-width: 1200px;
@@ -53,7 +54,7 @@ const findTaskById = (state: BoardState, taskId: string): TaskItem | undefined =
 };
 
 const App: React.FC = () => {
-  const [board, updateBoard] = useImmer<BoardState>(initialBoard);
+  const [board, updateBoard] = useImmer<BoardState>(() => loadBoardState() ?? initialBoard);
   const [modalTaskId, setModalTaskId] = useState<string | null>(null);
   const [priorityFilter, setPriorityFilter] = useState<PriorityFilter>('all');
   const [isCreating, setIsCreating] = useState(false);
@@ -241,3 +242,6 @@ const App: React.FC = () => {
 };
 
 export default App;
+  useEffect(() => {
+    saveBoardState(board);
+  }, [board]);
