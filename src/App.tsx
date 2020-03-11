@@ -10,11 +10,12 @@ import { TaskModal } from './components/TaskModal';
 import { SummaryBar } from './components/SummaryBar';
 import { LabelFilter } from './components/LabelFilter';
 import { SearchInput } from './components/SearchInput';
+import { BoardActions } from './components/BoardActions';
 import { labels } from './mocks/labels';
 import { initialBoard } from './mocks/board';
 import { BoardState, TaskItem, PriorityFilter, LabelInfo } from './types/board';
 import { useBoardMetrics } from './hooks/useBoardMetrics';
-import { loadBoardState, saveBoardState } from './utils/storage';
+import { loadBoardState, resetStoredBoard, saveBoardState } from './utils/storage';
 
 const Page = styled.main`
   max-width: 1200px;
@@ -161,6 +162,18 @@ const App: React.FC = () => {
     });
   }, [updateBoard]);
 
+  const handleResetBoard = useCallback(() => {
+    resetStoredBoard();
+    updateBoard(initialBoard);
+    setCollapsedColumns({});
+    setSelectedLabels([]);
+    setSearchQuery('');
+    setShowCompletedOnly(false);
+    setModalTaskId(null);
+    setDraftTask(null);
+    setIsCreating(false);
+  }, [updateBoard]);
+
   const handleModalSave = useCallback((updatedTask: TaskItem) => {
     updateBoard((draft) => {
       if (isCreating) {
@@ -216,6 +229,7 @@ const App: React.FC = () => {
           showCompletedOnly={showCompletedOnly}
           onToggleCompletedOnly={handleCompletedFilterToggle}
         />
+        <BoardActions onReset={handleResetBoard} />
         <DragDropContext onDragEnd={handleDragEnd}>
           <Board
             columns={visibleColumns}
