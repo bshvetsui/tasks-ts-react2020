@@ -11,6 +11,7 @@ import { SummaryBar } from './components/SummaryBar';
 import { LabelFilter } from './components/LabelFilter';
 import { SearchInput } from './components/SearchInput';
 import { BoardActions } from './components/BoardActions';
+import { LabelLegend } from './components/LabelLegend';
 import { labels } from './mocks/labels';
 import { initialBoard } from './mocks/board';
 import { BoardState, TaskItem, PriorityFilter, LabelInfo } from './types/board';
@@ -69,6 +70,18 @@ const App: React.FC = () => {
     acc[label.id] = label;
     return acc;
   }, {}), []);
+
+  const labelCounts = useMemo(() => {
+    const counts: Record<string, number> = {};
+    board.columns.forEach((column) => {
+      column.tasks.forEach((task) => {
+        task.labels.forEach((labelId) => {
+          counts[labelId] = (counts[labelId] ?? 0) + 1;
+        });
+      });
+    });
+    return counts;
+  }, [board]);
 
   const metrics = useBoardMetrics(board);
 
@@ -222,6 +235,7 @@ const App: React.FC = () => {
         <SummaryBar metrics={metrics} />
         <SearchInput value={searchQuery} onChange={setSearchQuery} />
         <LabelFilter labels={labels} selected={selectedLabels} onToggle={handleLabelToggle} />
+        <LabelLegend labels={labels} counts={labelCounts} />
         <Toolbar
           onCreateTask={handleCreateTask}
           priorityFilter={priorityFilter}
