@@ -1,7 +1,7 @@
 import React from 'react';
 import { Draggable } from 'react-beautiful-dnd';
 import styled from 'styled-components';
-import { format, isPast } from 'date-fns';
+import { differenceInCalendarDays, format, isPast } from 'date-fns';
 import { ru } from 'date-fns/locale';
 import { TaskItem, LabelInfo, PriorityFilter, Priority } from '../types/board';
 
@@ -101,6 +101,21 @@ const Deadline = styled.span<{ $overdue: boolean }>`
   color: ${({ theme, $overdue }) => ($overdue ? theme.colors.danger : theme.colors.textMuted)};
 `;
 
+const DeadlineGroup = styled.div`
+  display: flex;
+  gap: 8px;
+  align-items: center;
+`;
+
+const DueSoonBadge = styled.span`
+  padding: 2px 8px;
+  border-radius: 8px;
+  background: ${({ theme }) => theme.colors.accentMuted};
+  color: #fff;
+  font-size: 10px;
+  font-weight: 600;
+`;
+
 const TaskCardComponent: React.FC<TaskCardProps> = ({
   task,
   index,
@@ -111,6 +126,7 @@ const TaskCardComponent: React.FC<TaskCardProps> = ({
 }) => {
   const formattedDeadline = format(new Date(task.deadline), 'd MMM', { locale: ru });
   const overdue = isPast(new Date(task.deadline));
+  const dueSoon = !overdue && differenceInCalendarDays(new Date(task.deadline), new Date()) <= 2;
   const dimmed = activePriority !== 'all' && task.priority !== activePriority;
 
   return (
@@ -158,7 +174,10 @@ const TaskCardComponent: React.FC<TaskCardProps> = ({
           )}
           <MetaRow>
             <PriorityBadge $priority={task.priority}>{task.priority}</PriorityBadge>
-            <Deadline $overdue={overdue}>{formattedDeadline}</Deadline>
+            <DeadlineGroup>
+              <Deadline $overdue={overdue}>{formattedDeadline}</Deadline>
+              {dueSoon && <DueSoonBadge>Скоро</DueSoonBadge>}
+            </DeadlineGroup>
           </MetaRow>
         </CardShell>
       )}
