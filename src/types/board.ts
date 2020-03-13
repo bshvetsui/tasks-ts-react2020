@@ -1,5 +1,11 @@
 export type Priority = 'low' | 'medium' | 'high';
 
+export interface Attachment {
+  id: string;
+  label: string;
+  url: string;
+}
+
 export type PriorityFilter = Priority | 'all';
 
 export interface LabelInfo {
@@ -16,6 +22,9 @@ export interface TaskItem {
   deadline: string;
   labels: string[];
   completed: boolean;
+  blocked: boolean;
+  commentCount: number;
+  attachments: Attachment[];
 }
 
 export interface Column {

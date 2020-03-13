@@ -85,6 +85,10 @@ const App: React.FC = () => {
 
   const metrics = useBoardMetrics(board);
 
+  useEffect(() => {
+    saveBoardState(board);
+  }, [board]);
+
   const normalizedQuery = searchQuery.trim().toLowerCase();
 
   const visibleColumns = useMemo(() => board.columns.map((column) => ({
@@ -177,7 +181,7 @@ const App: React.FC = () => {
 
   const handleResetBoard = useCallback(() => {
     resetStoredBoard();
-    updateBoard(initialBoard);
+    updateBoard(() => initialBoard);
     setCollapsedColumns({});
     setSelectedLabels([]);
     setSearchQuery('');
@@ -214,6 +218,9 @@ const App: React.FC = () => {
       deadline: new Date().toISOString(),
       labels: [],
       completed: false,
+      blocked: false,
+      commentCount: 0,
+      attachments: [],
     };
     setDraftTask(newTask);
     setModalTaskId(newTask.id);
@@ -270,6 +277,3 @@ const App: React.FC = () => {
 };
 
 export default App;
-  useEffect(() => {
-    saveBoardState(board);
-  }, [board]);
