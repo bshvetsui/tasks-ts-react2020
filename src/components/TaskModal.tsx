@@ -1,9 +1,11 @@
-import React, { useCallback, useEffect } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import ReactModal from 'react-modal';
 import DatePicker from 'react-datepicker';
 import styled from 'styled-components';
 import { useImmer } from 'use-immer';
+import { v4 as uuid } from 'uuid';
 import { TaskItem, LabelInfo, Priority } from '../types/board';
+import { AttachmentList } from './AttachmentList';
 import 'react-datepicker/dist/react-datepicker.css';
 
 interface TaskModalProps {
@@ -94,8 +96,26 @@ const StyledDatePicker = styled(DatePicker)`
   color: ${({ theme }) => theme.colors.textPrimary};
 `;
 
+const AttachmentForm = styled.div`
+  display: grid;
+  grid-template-columns: 1fr 1fr auto;
+  gap: 8px;
+  align-items: center;
+`;
+
+const SmallButton = styled.button`
+  border-radius: 8px;
+  border: 1px solid ${({ theme }) => theme.colors.border};
+  background: ${({ theme }) => theme.colors.surfaceAlt};
+  color: ${({ theme }) => theme.colors.textPrimary};
+  padding: 8px 12px;
+  cursor: pointer;
+`;
+
 export const TaskModal: React.FC<TaskModalProps> = ({ isOpen, task, labels, onClose, onSave }) => {
   const [draft, updateDraft] = useImmer<TaskItem>(task);
+  const [attachmentLabel, setAttachmentLabel] = useState('');
+  const [attachmentUrl, setAttachmentUrl] = useState('');
 
   useEffect(() => {
     updateDraft(() => task);
@@ -133,6 +153,23 @@ export const TaskModal: React.FC<TaskModalProps> = ({ isOpen, task, labels, onCl
   const handleSave = useCallback(() => {
     onSave(draft);
   }, [draft, onSave]);
+
+  const handleAttachmentAdd = useCallback(() => {
+    if (!attachmentLabel.trim() || !attachmentUrl.trim()) {
+      return;
+    }
+    updateDraft((draftState) => {
+      draftState.attachments.push({ id: uuid(), label: attachmentLabel.trim(), url: attachmentUrl.trim() });
+    });
+    setAttachmentLabel('');
+    setAttachmentUrl('');
+  }, [attachmentLabel, attachmentUrl, updateDraft]);
+
+  const handleAttachmentRemove = useCallback((attachmentId: string) => {
+    updateDraft((draftState) => {
+      draftState.attachments = draftState.attachments.filter((item) => item.id !== attachmentId);
+    });
+  }, [updateDraft]);
 
   return (
     <ReactModal
@@ -195,6 +232,19 @@ export const TaskModal: React.FC<TaskModalProps> = ({ isOpen, task, labels, onCl
               </Pill>
             ))}
           </PillGroup>
+        </Section>
+        <Section>
+          <SectionLabel>Вложения</SectionLabel>
+          {draft.attachments.length > 0 && (
+            <AttachmentList items={draft.attachments} onRemove={handleAttachmentRemove} />
+          )}
+          <AttachmentForm>
+            <Input placeholder="Название" value={attachmentLabel} onChange={(event) => setAttachmentLabel(event.target.value)} />
+            <Input placeholder="Ссылка" value={attachmentUrl} onChange={(event) => setAttachmentUrl(event.target.value)} />
+            <SmallButton type="button" onClick={handleAttachmentAdd}>
+              Добавить
+            </SmallButton>
+          </AttachmentForm>
         </Section>
         <Controls>
           <ActionButton type="button" $variant="ghost" onClick={onClose}>
