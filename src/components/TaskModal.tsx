@@ -112,6 +112,15 @@ const SmallButton = styled.button`
   cursor: pointer;
 `;
 
+const ToggleButton = styled.button<{ $active: boolean }>`
+  border-radius: 8px;
+  border: 1px solid ${({ theme, $active }) => ($active ? theme.colors.danger : theme.colors.border)};
+  background: ${({ theme, $active }) => ($active ? 'rgba(248,113,113,0.15)' : 'transparent')};
+  color: ${({ theme, $active }) => ($active ? theme.colors.danger : theme.colors.textPrimary)};
+  padding: 8px 14px;
+  cursor: pointer;
+`;
+
 export const TaskModal: React.FC<TaskModalProps> = ({ isOpen, task, labels, onClose, onSave }) => {
   const [draft, updateDraft] = useImmer<TaskItem>(task);
   const [attachmentLabel, setAttachmentLabel] = useState('');
@@ -171,6 +180,12 @@ export const TaskModal: React.FC<TaskModalProps> = ({ isOpen, task, labels, onCl
     });
   }, [updateDraft]);
 
+  const handleBlockedToggle = useCallback(() => {
+    updateDraft((draftState) => {
+      draftState.blocked = !draftState.blocked;
+    });
+  }, [updateDraft]);
+
   return (
     <ReactModal
       isOpen={isOpen}
@@ -216,6 +231,12 @@ export const TaskModal: React.FC<TaskModalProps> = ({ isOpen, task, labels, onCl
               </Pill>
             ))}
           </PillGroup>
+        </Section>
+        <Section>
+          <SectionLabel>Статус блокировки</SectionLabel>
+          <ToggleButton type="button" $active={draft.blocked} onClick={handleBlockedToggle}>
+            {draft.blocked ? 'Снять блокировку' : 'Пометить как заблокированную'}
+          </ToggleButton>
         </Section>
         <Section>
           <SectionLabel>Метки</SectionLabel>
