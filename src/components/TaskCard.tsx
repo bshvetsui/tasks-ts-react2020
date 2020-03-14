@@ -68,6 +68,26 @@ const Labels = styled.div`
   margin-bottom: 8px;
 `;
 
+const ChipRow = styled.div`
+  display: flex;
+  gap: 8px;
+  margin-bottom: 8px;
+  flex-wrap: wrap;
+`;
+
+const InfoChip = styled.span`
+  font-size: 11px;
+  color: ${({ theme }) => theme.colors.textMuted};
+  padding: 2px 6px;
+  border: 1px solid ${({ theme }) => theme.colors.border};
+  border-radius: 6px;
+`;
+
+const BlockedChip = styled(InfoChip)`
+  border-color: ${({ theme }) => theme.colors.danger};
+  color: ${({ theme }) => theme.colors.danger};
+`;
+
 const LabelTag = styled.span<{ $color: string }>`
   padding: 2px 8px;
   border-radius: 999px;
@@ -157,6 +177,11 @@ const TaskCardComponent: React.FC<TaskCardProps> = ({
             )}
           </ActionRow>
           <Description>{task.description}</Description>
+          <ChipRow>
+            {task.commentCount > 0 && <InfoChip>Комментарии: {task.commentCount}</InfoChip>}
+            {task.attachments.length > 0 && <InfoChip>Файлы: {task.attachments.length}</InfoChip>}
+            {task.blocked && <BlockedChip>Заблокировано</BlockedChip>}
+          </ChipRow>
           {task.labels.length > 0 && (
             <Labels>
               {task.labels.map((labelId) => {
