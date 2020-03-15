@@ -159,6 +159,13 @@ export const TaskModal: React.FC<TaskModalProps> = ({ isOpen, task, labels, onCl
     });
   }, [updateDraft]);
 
+  const handleCommentCountChange = useCallback((value: string) => {
+    const parsed = Number(value);
+    updateDraft((draftState) => {
+      draftState.commentCount = Number.isNaN(parsed) ? draftState.commentCount : Math.max(0, parsed);
+    });
+  }, [updateDraft]);
+
   const handleSave = useCallback(() => {
     onSave(draft);
   }, [draft, onSave]);
@@ -217,6 +224,10 @@ export const TaskModal: React.FC<TaskModalProps> = ({ isOpen, task, labels, onCl
         <Section>
           <SectionLabel>Описание</SectionLabel>
           <Textarea value={draft.description} onChange={(event) => handleFieldChange('description', event.target.value)} />
+        </Section>
+        <Section>
+          <SectionLabel>Комментарии</SectionLabel>
+          <Input type="number" min="0" value={draft.commentCount} onChange={(event) => handleCommentCountChange(event.target.value)} />
         </Section>
         <Section>
           <SectionLabel>Дедлайн</SectionLabel>
