@@ -21,6 +21,7 @@ export const initialBoard: BoardState = {
           attachments: [
             { id: 'att-analytics-brief', label: 'Brief', url: 'https://example.com/brief.pdf' },
           ],
+          watchers: ['Марина', 'Олег'],
         },
         {
           id: 'task-accessibility',
@@ -33,6 +34,7 @@ export const initialBoard: BoardState = {
           blocked: false,
           commentCount: 1,
           attachments: [],
+          watchers: ['Андрей'],
         },
       ],
     },
@@ -53,6 +55,7 @@ export const initialBoard: BoardState = {
           attachments: [
             { id: 'att-sync-spec', label: 'Spec', url: 'https://example.com/spec.docx' },
           ],
+          watchers: ['Сергей'],
         },
       ],
     },
@@ -71,6 +74,7 @@ export const initialBoard: BoardState = {
           blocked: false,
           commentCount: 6,
           attachments: [],
+          watchers: ['QA'],
         },
       ],
     },
@@ -91,6 +95,7 @@ export const initialBoard: BoardState = {
           attachments: [
             { id: 'att-styles-mock', label: 'Mock', url: 'https://example.com/mock.png' },
           ],
+          watchers: ['Дизайн'],
         },
       ],
     },

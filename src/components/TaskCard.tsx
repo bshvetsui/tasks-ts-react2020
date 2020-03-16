@@ -180,6 +180,7 @@ const TaskCardComponent: React.FC<TaskCardProps> = ({
           <ChipRow>
             {task.commentCount > 0 && <InfoChip>Комментарии: {task.commentCount}</InfoChip>}
             {task.attachments.length > 0 && <InfoChip>Файлы: {task.attachments.length}</InfoChip>}
+            {task.watchers.length > 0 && <InfoChip>Наблюдают: {task.watchers.length}</InfoChip>}
             {task.blocked && <BlockedChip>Заблокировано</BlockedChip>}
           </ChipRow>
           {task.labels.length > 0 && (

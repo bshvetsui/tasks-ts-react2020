@@ -25,6 +25,7 @@ export interface TaskItem {
   blocked: boolean;
   commentCount: number;
   attachments: Attachment[];
+  watchers: string[];
 }
 
 export interface Column {

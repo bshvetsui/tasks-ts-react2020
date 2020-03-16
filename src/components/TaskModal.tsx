@@ -125,9 +125,11 @@ export const TaskModal: React.FC<TaskModalProps> = ({ isOpen, task, labels, onCl
   const [draft, updateDraft] = useImmer<TaskItem>(task);
   const [attachmentLabel, setAttachmentLabel] = useState('');
   const [attachmentUrl, setAttachmentUrl] = useState('');
+  const [watchersInput, setWatchersInput] = useState(task.watchers.join(', '));
 
   useEffect(() => {
     updateDraft(() => task);
+    setWatchersInput(task.watchers.join(', '));
   }, [task, updateDraft]);
 
   const handleFieldChange = useCallback((key: 'title' | 'description', value: string) => {
@@ -190,6 +192,16 @@ export const TaskModal: React.FC<TaskModalProps> = ({ isOpen, task, labels, onCl
   const handleBlockedToggle = useCallback(() => {
     updateDraft((draftState) => {
       draftState.blocked = !draftState.blocked;
+    });
+  }, [updateDraft]);
+
+  const handleWatchersChange = useCallback((value: string) => {
+    setWatchersInput(value);
+    updateDraft((draftState) => {
+      draftState.watchers = value
+        .split(',')
+        .map((item) => item.trim())
+        .filter(Boolean);
     });
   }, [updateDraft]);
 
@@ -264,6 +276,10 @@ export const TaskModal: React.FC<TaskModalProps> = ({ isOpen, task, labels, onCl
               </Pill>
             ))}
           </PillGroup>
+        </Section>
+        <Section>
+          <SectionLabel>Наблюдатели (через запятую)</SectionLabel>
+          <Input value={watchersInput} onChange={(event) => handleWatchersChange(event.target.value)} />
         </Section>
         <Section>
           <SectionLabel>Вложения</SectionLabel>

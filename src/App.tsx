@@ -221,6 +221,7 @@ const App: React.FC = () => {
       blocked: false,
       commentCount: 0,
       attachments: [],
+      watchers: [],
     };
     setDraftTask(newTask);
     setModalTaskId(newTask.id);
