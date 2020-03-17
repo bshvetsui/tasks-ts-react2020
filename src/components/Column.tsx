@@ -12,6 +12,7 @@ interface ColumnProps {
   collapsed?: boolean;
   onToggleCollapse?: (columnId: string) => void;
   onToggleComplete?: (taskId: string) => void;
+  limit?: number;
 }
 
 const ColumnShell = styled.div`
@@ -36,9 +37,10 @@ const Title = styled.h3`
   font-size: 16px;
 `;
 
-const Counter = styled.span`
+const Counter = styled.span<{ $exceeded: boolean }>`
   font-size: 12px;
-  color: ${({ theme }) => theme.colors.textMuted};
+  color: ${({ theme, $exceeded }) => ($exceeded ? theme.colors.danger : theme.colors.textMuted)};
+  font-weight: ${({ $exceeded }) => ($exceeded ? 700 : 400)};
 `;
 
 const CollapseButton = styled.button`
@@ -66,12 +68,15 @@ export const Column: React.FC<ColumnProps> = ({
   collapsed = false,
   onToggleCollapse,
   onToggleComplete,
+  limit,
 }) => (
   <ColumnShell>
     <ColumnHeader>
       <Title>{column.title}</Title>
       <div>
-        <Counter>{column.tasks.length}</Counter>
+        <Counter $exceeded={limit ? column.tasks.length > limit : false}>
+          {limit ? `${column.tasks.length}/${limit}` : column.tasks.length}
+        </Counter>
         {onToggleCollapse && (
           <CollapseButton type="button" onClick={() => onToggleCollapse(column.id)}>
             {collapsed ? 'Развернуть' : 'Свернуть'}

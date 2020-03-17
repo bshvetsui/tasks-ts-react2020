@@ -11,6 +11,7 @@ interface BoardProps {
   collapsedColumns?: Record<string, boolean>;
   onToggleCollapse?: (columnId: string) => void;
   onToggleComplete?: (taskId: string) => void;
+  limits?: Record<string, number>;
 }
 
 const BoardShell = styled.div`
@@ -28,6 +29,7 @@ export const Board: React.FC<BoardProps> = ({
   collapsedColumns,
   onToggleCollapse,
   onToggleComplete,
+  limits,
 }) => (
   <BoardShell>
     {columns.map((column) => (
@@ -40,6 +42,7 @@ export const Board: React.FC<BoardProps> = ({
         collapsed={Boolean(collapsedColumns?.[column.id])}
         onToggleCollapse={onToggleCollapse}
         onToggleComplete={onToggleComplete}
+        limit={limits?.[column.id]}
       />
     ))}
   </BoardShell>

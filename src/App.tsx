@@ -12,6 +12,7 @@ import { LabelFilter } from './components/LabelFilter';
 import { SearchInput } from './components/SearchInput';
 import { BoardActions } from './components/BoardActions';
 import { LabelLegend } from './components/LabelLegend';
+import { ColumnLimits } from './components/ColumnLimits';
 import { labels } from './mocks/labels';
 import { initialBoard } from './mocks/board';
 import { BoardState, TaskItem, PriorityFilter, LabelInfo } from './types/board';
@@ -45,6 +46,13 @@ const keyMap = {
   CLOSE_MODAL: ['esc'],
 };
 
+const DEFAULT_LIMITS: Record<string, number> = {
+  backlog: 8,
+  'in-progress': 3,
+  review: 4,
+  done: 999,
+};
+
 const findTaskById = (state: BoardState, taskId: string): TaskItem | undefined => {
   for (const column of state.columns) {
     const candidate = column.tasks.find((task) => task.id === taskId);
@@ -65,6 +73,7 @@ const App: React.FC = () => {
   const [searchQuery, setSearchQuery] = useState('');
   const [collapsedColumns, setCollapsedColumns] = useState<Record<string, boolean>>({});
   const [showCompletedOnly, setShowCompletedOnly] = useState(false);
+  const [columnLimits, setColumnLimits] = useState<Record<string, number>>(DEFAULT_LIMITS);
 
   const labelLookup = useMemo(() => labels.reduce<Record<string, LabelInfo>>((acc, label) => {
     acc[label.id] = label;
@@ -179,6 +188,13 @@ const App: React.FC = () => {
     });
   }, [updateBoard]);
 
+  const handleLimitChange = useCallback((columnId: string, value: number) => {
+    if (Number.isNaN(value) || value <= 0) {
+      return;
+    }
+    setColumnLimits((prev) => ({ ...prev, [columnId]: value }));
+  }, []);
+
   const handleResetBoard = useCallback(() => {
     resetStoredBoard();
     updateBoard(() => initialBoard);
@@ -186,6 +202,7 @@ const App: React.FC = () => {
     setSelectedLabels([]);
     setSearchQuery('');
     setShowCompletedOnly(false);
+    setColumnLimits(DEFAULT_LIMITS);
     setModalTaskId(null);
     setDraftTask(null);
     setIsCreating(false);
@@ -244,6 +261,7 @@ const App: React.FC = () => {
         <SearchInput value={searchQuery} onChange={setSearchQuery} />
         <LabelFilter labels={labels} selected={selectedLabels} onToggle={handleLabelToggle} />
         <LabelLegend labels={labels} counts={labelCounts} />
+        <ColumnLimits columns={board.columns} limits={columnLimits} onChange={handleLimitChange} />
         <Toolbar
           onCreateTask={handleCreateTask}
           priorityFilter={priorityFilter}
@@ -261,6 +279,7 @@ const App: React.FC = () => {
             collapsedColumns={collapsedColumns}
             onToggleCollapse={handleColumnCollapseToggle}
             onToggleComplete={handleToggleComplete}
+            limits={columnLimits}
           />
         </DragDropContext>
         {activeTask && (
