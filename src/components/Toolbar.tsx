@@ -2,12 +2,16 @@ import React from 'react';
 import styled from 'styled-components';
 import { PriorityFilter } from '../types/board';
 
+export type SortMode = 'manual' | 'deadline' | 'priority';
+
 interface ToolbarProps {
   onCreateTask: () => void;
   priorityFilter: PriorityFilter;
   onPriorityFilterChange: (value: PriorityFilter) => void;
   showCompletedOnly?: boolean;
   onToggleCompletedOnly?: () => void;
+  sortMode: SortMode;
+  onSortModeChange: (mode: SortMode) => void;
 }
 
 const Bar = styled.div`
@@ -30,6 +34,10 @@ const Select = styled.select`
   border-radius: 8px;
   padding: 8px 12px;
   color: ${({ theme }) => theme.colors.textPrimary};
+`;
+
+const SortSelect = styled(Select)`
+  min-width: 140px;
 `;
 
 const Button = styled.button`
@@ -62,6 +70,8 @@ export const Toolbar: React.FC<ToolbarProps> = ({
   onPriorityFilterChange,
   showCompletedOnly = false,
   onToggleCompletedOnly,
+  sortMode,
+  onSortModeChange,
 }) => (
   <Bar>
     <FilterGroup>
@@ -77,6 +87,11 @@ export const Toolbar: React.FC<ToolbarProps> = ({
           Только завершенные
         </ToggleCompleted>
       )}
+      <SortSelect value={sortMode} onChange={(event) => onSortModeChange(event.target.value as SortMode)}>
+        <option value="manual">Ручной порядок</option>
+        <option value="deadline">По сроку</option>
+        <option value="priority">По приоритету</option>
+      </SortSelect>
     </FilterGroup>
     <Button type="button" onClick={onCreateTask}>
       Новая задача

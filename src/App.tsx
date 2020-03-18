@@ -5,7 +5,7 @@ import { HotKeys } from 'react-hotkeys';
 import { useImmer } from 'use-immer';
 import { v4 as uuid } from 'uuid';
 import { Board } from './components/Board';
-import { Toolbar } from './components/Toolbar';
+import { Toolbar, SortMode } from './components/Toolbar';
 import { TaskModal } from './components/TaskModal';
 import { SummaryBar } from './components/SummaryBar';
 import { LabelFilter } from './components/LabelFilter';
@@ -74,6 +74,7 @@ const App: React.FC = () => {
   const [collapsedColumns, setCollapsedColumns] = useState<Record<string, boolean>>({});
   const [showCompletedOnly, setShowCompletedOnly] = useState(false);
   const [columnLimits, setColumnLimits] = useState<Record<string, number>>(DEFAULT_LIMITS);
+  const [sortMode, setSortMode] = useState<SortMode>('manual');
 
   const labelLookup = useMemo(() => labels.reduce<Record<string, LabelInfo>>((acc, label) => {
     acc[label.id] = label;
@@ -100,9 +101,8 @@ const App: React.FC = () => {
 
   const normalizedQuery = searchQuery.trim().toLowerCase();
 
-  const visibleColumns = useMemo(() => board.columns.map((column) => ({
-    ...column,
-    tasks: column.tasks.filter((task) => {
+  const visibleColumns = useMemo(() => board.columns.map((column) => {
+    const filteredTasks = column.tasks.filter((task) => {
       if (selectedLabels.length > 0 && !selectedLabels.every((labelId) => task.labels.includes(labelId))) {
         return false;
       }
@@ -113,8 +113,21 @@ const App: React.FC = () => {
         return false;
       }
       return true;
-    }),
-  })), [board, selectedLabels, normalizedQuery, showCompletedOnly]);
+    });
+
+    let sortedTasks = filteredTasks;
+    if (sortMode === 'deadline') {
+      sortedTasks = [...filteredTasks].sort((a, b) => new Date(a.deadline).getTime() - new Date(b.deadline).getTime());
+    } else if (sortMode === 'priority') {
+      const order: Record<string, number> = { high: 0, medium: 1, low: 2 };
+      sortedTasks = [...filteredTasks].sort((a, b) => order[a.priority] - order[b.priority]);
+    }
+
+    return {
+      ...column,
+      tasks: sortedTasks,
+    };
+  }), [board, normalizedQuery, selectedLabels, showCompletedOnly, sortMode]);
 
   const activeTask = useMemo(() => {
     if (draftTask) {
@@ -176,6 +189,10 @@ const App: React.FC = () => {
     setShowCompletedOnly((prev) => !prev);
   }, []);
 
+  const handleSortModeChange = useCallback((mode: SortMode) => {
+    setSortMode(mode);
+  }, []);
+
   const handleToggleComplete = useCallback((taskId: string) => {
     updateBoard((draft) => {
       for (const column of draft.columns) {
@@ -203,6 +220,7 @@ const App: React.FC = () => {
     setSearchQuery('');
     setShowCompletedOnly(false);
     setColumnLimits(DEFAULT_LIMITS);
+    setSortMode('manual');
     setModalTaskId(null);
     setDraftTask(null);
     setIsCreating(false);
@@ -268,6 +286,8 @@ const App: React.FC = () => {
           onPriorityFilterChange={handlePriorityFilterChange}
           showCompletedOnly={showCompletedOnly}
           onToggleCompletedOnly={handleCompletedFilterToggle}
+          sortMode={sortMode}
+          onSortModeChange={handleSortModeChange}
         />
         <BoardActions onReset={handleResetBoard} />
         <DragDropContext onDragEnd={handleDragEnd}>
