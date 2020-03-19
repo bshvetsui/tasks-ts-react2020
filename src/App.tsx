@@ -75,6 +75,7 @@ const App: React.FC = () => {
   const [showCompletedOnly, setShowCompletedOnly] = useState(false);
   const [columnLimits, setColumnLimits] = useState<Record<string, number>>(DEFAULT_LIMITS);
   const [sortMode, setSortMode] = useState<SortMode>('manual');
+  const [focusedColumnId, setFocusedColumnId] = useState<string | null>(null);
 
   const labelLookup = useMemo(() => labels.reduce<Record<string, LabelInfo>>((acc, label) => {
     acc[label.id] = label;
@@ -212,6 +213,10 @@ const App: React.FC = () => {
     setColumnLimits((prev) => ({ ...prev, [columnId]: value }));
   }, []);
 
+  const handleFocusColumn = useCallback((columnId: string) => {
+    setFocusedColumnId((prev) => (prev === columnId ? null : columnId));
+  }, []);
+
   const handleResetBoard = useCallback(() => {
     resetStoredBoard();
     updateBoard(() => initialBoard);
@@ -221,6 +226,7 @@ const App: React.FC = () => {
     setShowCompletedOnly(false);
     setColumnLimits(DEFAULT_LIMITS);
     setSortMode('manual');
+    setFocusedColumnId(null);
     setModalTaskId(null);
     setDraftTask(null);
     setIsCreating(false);
@@ -300,6 +306,8 @@ const App: React.FC = () => {
             onToggleCollapse={handleColumnCollapseToggle}
             onToggleComplete={handleToggleComplete}
             limits={columnLimits}
+            focusedColumnId={focusedColumnId}
+            onFocusColumn={handleFocusColumn}
           />
         </DragDropContext>
         {activeTask && (

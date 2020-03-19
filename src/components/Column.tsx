@@ -13,9 +13,11 @@ interface ColumnProps {
   onToggleCollapse?: (columnId: string) => void;
   onToggleComplete?: (taskId: string) => void;
   limit?: number;
+  focused?: boolean;
+  onFocus?: (columnId: string) => void;
 }
 
-const ColumnShell = styled.div`
+const ColumnShell = styled.div<{ $dimmed: boolean }>`
   background: ${({ theme }) => theme.colors.surfaceAlt};
   border: 1px solid ${({ theme }) => theme.colors.border};
   border-radius: 16px;
@@ -23,6 +25,8 @@ const ColumnShell = styled.div`
   min-width: 280px;
   display: flex;
   flex-direction: column;
+  opacity: ${({ $dimmed }) => ($dimmed ? 0.4 : 1)};
+  transition: opacity 0.2s ease;
 `;
 
 const ColumnHeader = styled.div`
@@ -52,6 +56,10 @@ const CollapseButton = styled.button`
   margin-left: 8px;
 `;
 
+const FocusButton = styled(CollapseButton)`
+  color: ${({ theme }) => theme.colors.accent};
+`;
+
 const TasksPlaceholder = styled.div<{ $isDraggingOver: boolean }>`
   flex: 1;
   min-height: 40px;
@@ -69,8 +77,10 @@ export const Column: React.FC<ColumnProps> = ({
   onToggleCollapse,
   onToggleComplete,
   limit,
+  focused = true,
+  onFocus,
 }) => (
-  <ColumnShell>
+  <ColumnShell $dimmed={!focused}>
     <ColumnHeader>
       <Title>{column.title}</Title>
       <div>
@@ -81,6 +91,11 @@ export const Column: React.FC<ColumnProps> = ({
           <CollapseButton type="button" onClick={() => onToggleCollapse(column.id)}>
             {collapsed ? 'Развернуть' : 'Свернуть'}
           </CollapseButton>
+        )}
+        {onFocus && (
+          <FocusButton type="button" onClick={() => onFocus(column.id)}>
+            {focused ? 'Снять фокус' : 'Фокус'}
+          </FocusButton>
         )}
       </div>
     </ColumnHeader>

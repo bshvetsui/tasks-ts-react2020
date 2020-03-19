@@ -12,6 +12,8 @@ interface BoardProps {
   onToggleCollapse?: (columnId: string) => void;
   onToggleComplete?: (taskId: string) => void;
   limits?: Record<string, number>;
+  focusedColumnId?: string | null;
+  onFocusColumn?: (columnId: string) => void;
 }
 
 const BoardShell = styled.div`
@@ -30,6 +32,8 @@ export const Board: React.FC<BoardProps> = ({
   onToggleCollapse,
   onToggleComplete,
   limits,
+  focusedColumnId,
+  onFocusColumn,
 }) => (
   <BoardShell>
     {columns.map((column) => (
@@ -43,6 +47,8 @@ export const Board: React.FC<BoardProps> = ({
         onToggleCollapse={onToggleCollapse}
         onToggleComplete={onToggleComplete}
         limit={limits?.[column.id]}
+        focused={focusedColumnId ? column.id === focusedColumnId : true}
+        onFocus={onFocusColumn}
       />
     ))}
   </BoardShell>
