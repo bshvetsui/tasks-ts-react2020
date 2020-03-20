@@ -14,6 +14,7 @@ interface TaskModalProps {
   labels: LabelInfo[];
   onClose: () => void;
   onSave: (task: TaskItem) => void;
+  onDuplicate: (task: TaskItem) => void;
 }
 
 const ModalContainer = styled.div`
@@ -121,7 +122,7 @@ const ToggleButton = styled.button<{ $active: boolean }>`
   cursor: pointer;
 `;
 
-export const TaskModal: React.FC<TaskModalProps> = ({ isOpen, task, labels, onClose, onSave }) => {
+export const TaskModal: React.FC<TaskModalProps> = ({ isOpen, task, labels, onClose, onSave, onDuplicate }) => {
   const [draft, updateDraft] = useImmer<TaskItem>(task);
   const [attachmentLabel, setAttachmentLabel] = useState('');
   const [attachmentUrl, setAttachmentUrl] = useState('');
@@ -171,6 +172,10 @@ export const TaskModal: React.FC<TaskModalProps> = ({ isOpen, task, labels, onCl
   const handleSave = useCallback(() => {
     onSave(draft);
   }, [draft, onSave]);
+
+  const handleDuplicate = useCallback(() => {
+    onDuplicate(draft);
+  }, [draft, onDuplicate]);
 
   const handleAttachmentAdd = useCallback(() => {
     if (!attachmentLabel.trim() || !attachmentUrl.trim()) {
@@ -295,6 +300,9 @@ export const TaskModal: React.FC<TaskModalProps> = ({ isOpen, task, labels, onCl
           </AttachmentForm>
         </Section>
         <Controls>
+          <ActionButton type="button" $variant="ghost" onClick={handleDuplicate}>
+            Дублировать
+          </ActionButton>
           <ActionButton type="button" $variant="ghost" onClick={onClose}>
             Отмена
           </ActionButton>

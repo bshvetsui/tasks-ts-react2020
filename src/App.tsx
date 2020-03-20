@@ -194,6 +194,25 @@ const App: React.FC = () => {
     setSortMode(mode);
   }, []);
 
+  const handleDuplicateTask = useCallback((original: TaskItem) => {
+    updateBoard((draft) => {
+      for (const column of draft.columns) {
+        const index = column.tasks.findIndex((task) => task.id === original.id);
+        if (index >= 0) {
+          const duplicate: TaskItem = {
+            ...original,
+            id: uuid(),
+            title: `${original.title} (копия)`,
+            completed: false,
+            blocked: false,
+          };
+          column.tasks.splice(index + 1, 0, duplicate);
+          break;
+        }
+      }
+    });
+  }, [updateBoard]);
+
   const handleToggleComplete = useCallback((taskId: string) => {
     updateBoard((draft) => {
       for (const column of draft.columns) {
@@ -317,6 +336,7 @@ const App: React.FC = () => {
             labels={labels}
             onClose={handleModalClose}
             onSave={handleModalSave}
+            onDuplicate={handleDuplicateTask}
           />
         )}
       </Page>
