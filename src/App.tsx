@@ -236,6 +236,26 @@ const App: React.FC = () => {
     setFocusedColumnId((prev) => (prev === columnId ? null : columnId));
   }, []);
 
+  const handleExportBoard = useCallback(() => {
+    const data = JSON.stringify(board, null, 2);
+    const blob = new Blob([data], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = 'tasks-board.json';
+    link.click();
+    URL.revokeObjectURL(url);
+  }, [board]);
+
+  const handleImportBoard = useCallback((raw: string) => {
+    try {
+      const parsed = JSON.parse(raw) as BoardState;
+      updateBoard(() => parsed);
+    } catch (error) {
+      console.warn('Не удалось импортировать доску', error);
+    }
+  }, [updateBoard]);
+
   const handleResetBoard = useCallback(() => {
     resetStoredBoard();
     updateBoard(() => initialBoard);
@@ -314,7 +334,7 @@ const App: React.FC = () => {
           sortMode={sortMode}
           onSortModeChange={handleSortModeChange}
         />
-        <BoardActions onReset={handleResetBoard} />
+        <BoardActions onReset={handleResetBoard} onExport={handleExportBoard} onImport={handleImportBoard} />
         <DragDropContext onDragEnd={handleDragEnd}>
           <Board
             columns={visibleColumns}
