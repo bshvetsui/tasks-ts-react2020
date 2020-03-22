@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { isPast } from 'date-fns';
 import styled from 'styled-components';
 import { DragDropContext, DropResult } from 'react-beautiful-dnd';
 import { HotKeys } from 'react-hotkeys';
@@ -76,6 +77,8 @@ const App: React.FC = () => {
   const [columnLimits, setColumnLimits] = useState<Record<string, number>>(DEFAULT_LIMITS);
   const [sortMode, setSortMode] = useState<SortMode>('manual');
   const [focusedColumnId, setFocusedColumnId] = useState<string | null>(null);
+  const [showBlockedOnly, setShowBlockedOnly] = useState(false);
+  const [showOverdueOnly, setShowOverdueOnly] = useState(false);
 
   const labelLookup = useMemo(() => labels.reduce<Record<string, LabelInfo>>((acc, label) => {
     acc[label.id] = label;
@@ -111,6 +114,12 @@ const App: React.FC = () => {
         return false;
       }
       if (showCompletedOnly && !task.completed) {
+        return false;
+      }
+      if (showBlockedOnly && !task.blocked) {
+        return false;
+      }
+      if (showOverdueOnly && !isPast(new Date(task.deadline))) {
         return false;
       }
       return true;
@@ -190,6 +199,14 @@ const App: React.FC = () => {
     setShowCompletedOnly((prev) => !prev);
   }, []);
 
+  const handleBlockedFilterToggle = useCallback(() => {
+    setShowBlockedOnly((prev) => !prev);
+  }, []);
+
+  const handleOverdueFilterToggle = useCallback(() => {
+    setShowOverdueOnly((prev) => !prev);
+  }, []);
+
   const handleSortModeChange = useCallback((mode: SortMode) => {
     setSortMode(mode);
   }, []);
@@ -263,6 +280,8 @@ const App: React.FC = () => {
     setSelectedLabels([]);
     setSearchQuery('');
     setShowCompletedOnly(false);
+    setShowBlockedOnly(false);
+    setShowOverdueOnly(false);
     setColumnLimits(DEFAULT_LIMITS);
     setSortMode('manual');
     setFocusedColumnId(null);
@@ -333,6 +352,10 @@ const App: React.FC = () => {
           onToggleCompletedOnly={handleCompletedFilterToggle}
           sortMode={sortMode}
           onSortModeChange={handleSortModeChange}
+          showBlockedOnly={showBlockedOnly}
+          onToggleBlockedOnly={handleBlockedFilterToggle}
+          showOverdueOnly={showOverdueOnly}
+          onToggleOverdueOnly={handleOverdueFilterToggle}
         />
         <BoardActions onReset={handleResetBoard} onExport={handleExportBoard} onImport={handleImportBoard} />
         <DragDropContext onDragEnd={handleDragEnd}>
