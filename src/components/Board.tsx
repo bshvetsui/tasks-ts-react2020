@@ -14,6 +14,7 @@ interface BoardProps {
   limits?: Record<string, number>;
   focusedColumnId?: string | null;
   onFocusColumn?: (columnId: string) => void;
+  compact?: boolean;
 }
 
 const BoardShell = styled.div`
@@ -34,6 +35,7 @@ export const Board: React.FC<BoardProps> = ({
   limits,
   focusedColumnId,
   onFocusColumn,
+  compact = false,
 }) => (
   <BoardShell>
     {columns.map((column) => (
@@ -49,6 +51,7 @@ export const Board: React.FC<BoardProps> = ({
         limit={limits?.[column.id]}
         focused={focusedColumnId ? column.id === focusedColumnId : true}
         onFocus={onFocusColumn}
+        compact={compact}
       />
     ))}
   </BoardShell>

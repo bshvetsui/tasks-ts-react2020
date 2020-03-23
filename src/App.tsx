@@ -79,6 +79,7 @@ const App: React.FC = () => {
   const [focusedColumnId, setFocusedColumnId] = useState<string | null>(null);
   const [showBlockedOnly, setShowBlockedOnly] = useState(false);
   const [showOverdueOnly, setShowOverdueOnly] = useState(false);
+  const [compactMode, setCompactMode] = useState(false);
 
   const labelLookup = useMemo(() => labels.reduce<Record<string, LabelInfo>>((acc, label) => {
     acc[label.id] = label;
@@ -207,6 +208,10 @@ const App: React.FC = () => {
     setShowOverdueOnly((prev) => !prev);
   }, []);
 
+  const handleCompactModeToggle = useCallback(() => {
+    setCompactMode((prev) => !prev);
+  }, []);
+
   const handleSortModeChange = useCallback((mode: SortMode) => {
     setSortMode(mode);
   }, []);
@@ -285,6 +290,7 @@ const App: React.FC = () => {
     setColumnLimits(DEFAULT_LIMITS);
     setSortMode('manual');
     setFocusedColumnId(null);
+    setCompactMode(false);
     setModalTaskId(null);
     setDraftTask(null);
     setIsCreating(false);
@@ -356,6 +362,8 @@ const App: React.FC = () => {
           onToggleBlockedOnly={handleBlockedFilterToggle}
           showOverdueOnly={showOverdueOnly}
           onToggleOverdueOnly={handleOverdueFilterToggle}
+          compactMode={compactMode}
+          onToggleCompactMode={handleCompactModeToggle}
         />
         <BoardActions onReset={handleResetBoard} onExport={handleExportBoard} onImport={handleImportBoard} />
         <DragDropContext onDragEnd={handleDragEnd}>
@@ -370,6 +378,7 @@ const App: React.FC = () => {
             limits={columnLimits}
             focusedColumnId={focusedColumnId}
             onFocusColumn={handleFocusColumn}
+            compact={compactMode}
           />
         </DragDropContext>
         {activeTask && (

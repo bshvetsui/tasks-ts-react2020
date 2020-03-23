@@ -16,6 +16,8 @@ interface ToolbarProps {
   onToggleBlockedOnly: () => void;
   showOverdueOnly: boolean;
   onToggleOverdueOnly: () => void;
+  compactMode: boolean;
+  onToggleCompactMode: () => void;
 }
 
 const Bar = styled.div`
@@ -80,6 +82,8 @@ export const Toolbar: React.FC<ToolbarProps> = ({
   onToggleBlockedOnly,
   showOverdueOnly,
   onToggleOverdueOnly,
+  compactMode,
+  onToggleCompactMode,
 }) => (
   <Bar>
     <FilterGroup>
@@ -100,6 +104,9 @@ export const Toolbar: React.FC<ToolbarProps> = ({
       </ToggleCompleted>
       <ToggleCompleted type="button" $active={showOverdueOnly} onClick={onToggleOverdueOnly}>
         Только просроченные
+      </ToggleCompleted>
+      <ToggleCompleted type="button" $active={compactMode} onClick={onToggleCompactMode}>
+        Компактный режим
       </ToggleCompleted>
       <SortSelect value={sortMode} onChange={(event) => onSortModeChange(event.target.value as SortMode)}>
         <option value="manual">Ручной порядок</option>

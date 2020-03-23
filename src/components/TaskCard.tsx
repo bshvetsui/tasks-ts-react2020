@@ -12,9 +12,10 @@ interface TaskCardProps {
   onClick: (taskId: string) => void;
   activePriority: PriorityFilter;
   onToggleComplete?: (taskId: string) => void;
+  compact?: boolean;
 }
 
-const CardShell = styled.div<{ $isDragging: boolean; $dimmed: boolean; $priority: Priority }>`
+const CardShell = styled.div<{ $isDragging: boolean; $dimmed: boolean; $priority: Priority; $compact: boolean }>`
   background: ${({ theme }) => theme.colors.surface};
   border: 1px solid ${({ theme }) => theme.colors.border};
   border-left: 4px solid transparent;
@@ -28,8 +29,8 @@ const CardShell = styled.div<{ $isDragging: boolean; $dimmed: boolean; $priority
     return theme.colors.success;
   }};
   border-radius: 8px;
-  padding: 12px;
-  margin-bottom: 12px;
+  padding: ${({ $compact }) => ($compact ? '8px' : '12px')};
+  margin-bottom: ${({ $compact }) => ($compact ? '8px' : '12px')};
   cursor: pointer;
   opacity: ${({ $dimmed }) => ($dimmed ? 0.5 : 1)};
   box-shadow: ${({ $isDragging }) => ($isDragging ? '0 10px 30px rgba(0,0,0,0.35)' : '0 4px 12px rgba(0,0,0,0.2)')};
@@ -47,8 +48,8 @@ const Title = styled.div<{ $completed: boolean }>`
   color: ${({ $completed, theme }) => ($completed ? theme.colors.textMuted : theme.colors.textPrimary)};
 `;
 
-const Description = styled.div`
-  font-size: 13px;
+const Description = styled.div<{ $compact: boolean }>`
+  font-size: ${({ $compact }) => ($compact ? '12px' : '13px')};
   color: ${({ theme }) => theme.colors.textMuted};
   margin-bottom: 10px;
 `;
@@ -143,6 +144,7 @@ const TaskCardComponent: React.FC<TaskCardProps> = ({
   onClick,
   activePriority,
   onToggleComplete,
+  compact = false,
 }) => {
   const formattedDeadline = format(new Date(task.deadline), 'd MMM', { locale: ru });
   const overdue = isPast(new Date(task.deadline));
@@ -159,6 +161,7 @@ const TaskCardComponent: React.FC<TaskCardProps> = ({
           $isDragging={snapshot.isDragging}
           $dimmed={dimmed}
           $priority={task.priority}
+          $compact={compact}
           onClick={() => onClick(task.id)}
         >
           <ActionRow>
@@ -176,7 +179,7 @@ const TaskCardComponent: React.FC<TaskCardProps> = ({
               </CompleteButton>
             )}
           </ActionRow>
-          <Description>{task.description}</Description>
+          <Description $compact={compact}>{task.description}</Description>
           <ChipRow>
             {task.commentCount > 0 && <InfoChip>Комментарии: {task.commentCount}</InfoChip>}
             {task.attachments.length > 0 && <InfoChip>Файлы: {task.attachments.length}</InfoChip>}

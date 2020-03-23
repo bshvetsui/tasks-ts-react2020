@@ -15,6 +15,7 @@ interface ColumnProps {
   limit?: number;
   focused?: boolean;
   onFocus?: (columnId: string) => void;
+  compact?: boolean;
 }
 
 const ColumnShell = styled.div<{ $dimmed: boolean }>`
@@ -79,6 +80,7 @@ export const Column: React.FC<ColumnProps> = ({
   limit,
   focused = true,
   onFocus,
+  compact = false,
 }) => (
   <ColumnShell $dimmed={!focused}>
     <ColumnHeader>
@@ -116,6 +118,7 @@ export const Column: React.FC<ColumnProps> = ({
                 onClick={onTaskClick}
                 activePriority={activePriority}
                 onToggleComplete={onToggleComplete}
+                compact={compact}
               />
             ))}
             {provided.placeholder}
