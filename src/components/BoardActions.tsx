@@ -5,6 +5,7 @@ interface BoardActionsProps {
   onReset: () => void;
   onExport: () => void;
   onImport: (data: string) => void;
+  onArchiveDone: () => void;
 }
 
 const Wrapper = styled.div`
@@ -27,7 +28,7 @@ const FileInput = styled.input`
   display: none;
 `;
 
-export const BoardActions: React.FC<BoardActionsProps> = ({ onReset, onExport, onImport }) => {
+export const BoardActions: React.FC<BoardActionsProps> = ({ onReset, onExport, onImport, onArchiveDone }) => {
   const inputId = 'import-board-input';
 
   return (
@@ -50,6 +51,9 @@ export const BoardActions: React.FC<BoardActionsProps> = ({ onReset, onExport, o
       />
       <Button type="button" onClick={onExport}>
         Экспорт JSON
+      </Button>
+      <Button type="button" onClick={onArchiveDone}>
+        Архивировать Done
       </Button>
       <Button type="button" onClick={onReset}>
         Сбросить прогресс

@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { isPast } from 'date-fns';
+import { differenceInCalendarDays, isPast } from 'date-fns';
 import styled from 'styled-components';
 import { DragDropContext, DropResult } from 'react-beautiful-dnd';
 import { HotKeys } from 'react-hotkeys';
@@ -53,6 +53,8 @@ const DEFAULT_LIMITS: Record<string, number> = {
   review: 4,
   done: 999,
 };
+
+const ARCHIVE_THRESHOLD_DAYS = 7;
 
 const findTaskById = (state: BoardState, taskId: string): TaskItem | undefined => {
   for (const column of state.columns) {
@@ -278,6 +280,19 @@ const App: React.FC = () => {
     }
   }, [updateBoard]);
 
+  const handleArchiveDone = useCallback(() => {
+    updateBoard((draft) => {
+      const doneColumn = draft.columns.find((column) => column.id === 'done');
+      if (!doneColumn) {
+        return;
+      }
+      doneColumn.tasks = doneColumn.tasks.filter((task) => {
+        const daysGap = differenceInCalendarDays(new Date(), new Date(task.deadline));
+        return daysGap <= ARCHIVE_THRESHOLD_DAYS;
+      });
+    });
+  }, [updateBoard]);
+
   const handleResetBoard = useCallback(() => {
     resetStoredBoard();
     updateBoard(() => initialBoard);
@@ -365,7 +380,12 @@ const App: React.FC = () => {
           compactMode={compactMode}
           onToggleCompactMode={handleCompactModeToggle}
         />
-        <BoardActions onReset={handleResetBoard} onExport={handleExportBoard} onImport={handleImportBoard} />
+        <BoardActions
+          onReset={handleResetBoard}
+          onExport={handleExportBoard}
+          onImport={handleImportBoard}
+          onArchiveDone={handleArchiveDone}
+        />
         <DragDropContext onDragEnd={handleDragEnd}>
           <Board
             columns={visibleColumns}
