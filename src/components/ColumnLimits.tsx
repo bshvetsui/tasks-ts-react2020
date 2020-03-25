@@ -6,6 +6,7 @@ interface ColumnLimitsProps {
   columns: ColumnType[];
   limits: Record<string, number>;
   onChange: (columnId: string, value: number) => void;
+  onRename: (columnId: string, title: string) => void;
 }
 
 const Panel = styled.div`
@@ -37,12 +38,16 @@ const Input = styled.input`
   padding: 8px;
 `;
 
-export const ColumnLimits: React.FC<ColumnLimitsProps> = ({ columns, limits, onChange }) => (
+export const ColumnLimits: React.FC<ColumnLimitsProps> = ({ columns, limits, onChange, onRename }) => (
   <Panel>
     {columns.map((column) => (
       <Card key={column.id}>
         <Label>
-          {column.title}
+          Название
+          <Input value={column.title} onChange={(event) => onRename(column.id, event.target.value)} />
+        </Label>
+        <Label>
+          Лимит
           <Input
             type="number"
             min={1}

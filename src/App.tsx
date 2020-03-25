@@ -293,6 +293,15 @@ const App: React.FC = () => {
     });
   }, [updateBoard]);
 
+  const handleRenameColumn = useCallback((columnId: string, title: string) => {
+    updateBoard((draft) => {
+      const column = draft.columns.find((item) => item.id === columnId);
+      if (column && title.trim()) {
+        column.title = title.trim();
+      }
+    });
+  }, [updateBoard]);
+
   const handleResetBoard = useCallback(() => {
     resetStoredBoard();
     updateBoard(() => initialBoard);
@@ -364,7 +373,7 @@ const App: React.FC = () => {
         <SearchInput value={searchQuery} onChange={setSearchQuery} />
         <LabelFilter labels={labels} selected={selectedLabels} onToggle={handleLabelToggle} />
         <LabelLegend labels={labels} counts={labelCounts} />
-        <ColumnLimits columns={board.columns} limits={columnLimits} onChange={handleLimitChange} />
+        <ColumnLimits columns={board.columns} limits={columnLimits} onChange={handleLimitChange} onRename={handleRenameColumn} />
         <Toolbar
           onCreateTask={handleCreateTask}
           priorityFilter={priorityFilter}
