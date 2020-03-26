@@ -14,6 +14,7 @@ import { SearchInput } from './components/SearchInput';
 import { BoardActions } from './components/BoardActions';
 import { LabelLegend } from './components/LabelLegend';
 import { ColumnLimits } from './components/ColumnLimits';
+import { WatchersPanel } from './components/WatchersPanel';
 import { labels } from './mocks/labels';
 import { initialBoard } from './mocks/board';
 import { BoardState, TaskItem, PriorityFilter, LabelInfo } from './types/board';
@@ -98,6 +99,20 @@ const App: React.FC = () => {
       });
     });
     return counts;
+  }, [board]);
+
+  const watcherStats = useMemo(() => {
+    const counts: Record<string, number> = {};
+    board.columns.forEach((column) => {
+      column.tasks.forEach((task) => {
+        task.watchers.forEach((watcher) => {
+          counts[watcher] = (counts[watcher] ?? 0) + 1;
+        });
+      });
+    });
+    return Object.entries(counts)
+      .map(([name, count]) => ({ name, count }))
+      .sort((a, b) => b.count - a.count);
   }, [board]);
 
   const metrics = useBoardMetrics(board);
@@ -373,6 +388,7 @@ const App: React.FC = () => {
         <SearchInput value={searchQuery} onChange={setSearchQuery} />
         <LabelFilter labels={labels} selected={selectedLabels} onToggle={handleLabelToggle} />
         <LabelLegend labels={labels} counts={labelCounts} />
+        <WatchersPanel watchers={watcherStats} />
         <ColumnLimits columns={board.columns} limits={columnLimits} onChange={handleLimitChange} onRename={handleRenameColumn} />
         <Toolbar
           onCreateTask={handleCreateTask}
