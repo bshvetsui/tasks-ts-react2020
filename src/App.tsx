@@ -15,6 +15,7 @@ import { BoardActions } from './components/BoardActions';
 import { LabelLegend } from './components/LabelLegend';
 import { ColumnLimits } from './components/ColumnLimits';
 import { WatchersPanel } from './components/WatchersPanel';
+import { HotkeyLegend } from './components/HotkeyLegend';
 import { labels } from './mocks/labels';
 import { initialBoard } from './mocks/board';
 import { BoardState, TaskItem, PriorityFilter, LabelInfo } from './types/board';
@@ -38,6 +39,22 @@ const Title = styled.h1`
   margin: 0;
 `;
 
+const TitleRow = styled.div`
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+`;
+
+const HelpButton = styled.button`
+  border-radius: 999px;
+  border: 1px solid ${({ theme }) => theme.colors.border};
+  background: transparent;
+  color: ${({ theme }) => theme.colors.textPrimary};
+  width: 32px;
+  height: 32px;
+  cursor: pointer;
+`;
+
 const Subtitle = styled.p`
   margin: 0;
   color: ${({ theme }) => theme.colors.textMuted};
@@ -46,6 +63,7 @@ const Subtitle = styled.p`
 const keyMap = {
   NEW_TASK: 'n',
   CLOSE_MODAL: ['esc'],
+  SHOW_HELP: ['?'],
 };
 
 const DEFAULT_LIMITS: Record<string, number> = {
@@ -83,6 +101,7 @@ const App: React.FC = () => {
   const [showBlockedOnly, setShowBlockedOnly] = useState(false);
   const [showOverdueOnly, setShowOverdueOnly] = useState(false);
   const [compactMode, setCompactMode] = useState(false);
+  const [showHotkeys, setShowHotkeys] = useState(false);
 
   const labelLookup = useMemo(() => labels.reduce<Record<string, LabelInfo>>((acc, label) => {
     acc[label.id] = label;
@@ -317,6 +336,10 @@ const App: React.FC = () => {
     });
   }, [updateBoard]);
 
+  const handleCloseHotkeys = useCallback(() => {
+    setShowHotkeys(false);
+  }, []);
+
   const handleResetBoard = useCallback(() => {
     resetStoredBoard();
     updateBoard(() => initialBoard);
@@ -375,13 +398,19 @@ const App: React.FC = () => {
   const handlers = useMemo(() => ({
     NEW_TASK: () => handleCreateTask(),
     CLOSE_MODAL: () => handleModalClose(),
+    SHOW_HELP: () => setShowHotkeys(true),
   }), [handleCreateTask, handleModalClose]);
 
   return (
     <HotKeys keyMap={keyMap} handlers={handlers} allowChanges>
       <Page>
         <Header>
-          <Title>Task Board</Title>
+          <TitleRow>
+            <Title>Task Board</Title>
+            <HelpButton type="button" onClick={() => setShowHotkeys(true)}>
+              ?
+            </HelpButton>
+          </TitleRow>
           <Subtitle>Клавиша N — создать задачу, Esc — закрыть всплывающее окно</Subtitle>
         </Header>
         <SummaryBar metrics={metrics} />
@@ -436,6 +465,7 @@ const App: React.FC = () => {
             onDuplicate={handleDuplicateTask}
           />
         )}
+        {showHotkeys && <HotkeyLegend onClose={handleCloseHotkeys} />}
       </Page>
     </HotKeys>
   );
