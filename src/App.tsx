@@ -16,6 +16,7 @@ import { LabelLegend } from './components/LabelLegend';
 import { ColumnLimits } from './components/ColumnLimits';
 import { WatchersPanel } from './components/WatchersPanel';
 import { HotkeyLegend } from './components/HotkeyLegend';
+import { TaskTemplates } from './components/TaskTemplates';
 import { labels } from './mocks/labels';
 import { initialBoard } from './mocks/board';
 import { BoardState, TaskItem, PriorityFilter, LabelInfo } from './types/board';
@@ -74,6 +75,12 @@ const DEFAULT_LIMITS: Record<string, number> = {
 };
 
 const ARCHIVE_THRESHOLD_DAYS = 7;
+
+const QUICK_TEMPLATES = [
+  { id: 'bug', title: 'Баг', priority: 'high' as const, labels: ['bug', 'urgent'] },
+  { id: 'feature', title: 'Новая фича', priority: 'medium' as const, labels: ['feature'] },
+  { id: 'research', title: 'Исследование', priority: 'low' as const, labels: ['ux'] },
+];
 
 const findTaskById = (state: BoardState, taskId: string): TaskItem | undefined => {
   for (const column of state.columns) {
@@ -395,6 +402,25 @@ const App: React.FC = () => {
     setIsCreating(true);
   }, []);
 
+  const handleTemplateSelect = useCallback((template: { title: string; priority: Priority; labels: string[] }) => {
+    const newTask: TaskItem = {
+      id: uuid(),
+      title: template.title,
+      description: 'Заполните детали',
+      priority: template.priority,
+      deadline: new Date().toISOString(),
+      labels: template.labels,
+      completed: false,
+      blocked: false,
+      commentCount: 0,
+      attachments: [],
+      watchers: [],
+    };
+    setDraftTask(newTask);
+    setModalTaskId(newTask.id);
+    setIsCreating(true);
+  }, []);
+
   const handlers = useMemo(() => ({
     NEW_TASK: () => handleCreateTask(),
     CLOSE_MODAL: () => handleModalClose(),
@@ -418,6 +444,7 @@ const App: React.FC = () => {
         <LabelFilter labels={labels} selected={selectedLabels} onToggle={handleLabelToggle} />
         <LabelLegend labels={labels} counts={labelCounts} />
         <WatchersPanel watchers={watcherStats} />
+        <TaskTemplates templates={QUICK_TEMPLATES} onSelect={handleTemplateSelect} />
         <ColumnLimits columns={board.columns} limits={columnLimits} onChange={handleLimitChange} onRename={handleRenameColumn} />
         <Toolbar
           onCreateTask={handleCreateTask}
