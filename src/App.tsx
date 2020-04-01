@@ -19,7 +19,7 @@ import { HotkeyLegend } from './components/HotkeyLegend';
 import { TaskTemplates } from './components/TaskTemplates';
 import { labels } from './mocks/labels';
 import { initialBoard } from './mocks/board';
-import { BoardState, TaskItem, PriorityFilter, LabelInfo } from './types/board';
+import { BoardState, TaskItem, PriorityFilter, LabelInfo, Priority } from './types/board';
 import { useBoardMetrics } from './hooks/useBoardMetrics';
 import { loadBoardState, resetStoredBoard, saveBoardState } from './utils/storage';
 
@@ -181,7 +181,7 @@ const App: React.FC = () => {
       ...column,
       tasks: sortedTasks,
     };
-  }), [board, normalizedQuery, selectedLabels, showCompletedOnly, sortMode]);
+  }), [board, normalizedQuery, selectedLabels, showCompletedOnly, showBlockedOnly, showOverdueOnly, sortMode]);
 
   const activeTask = useMemo(() => {
     if (draftTask) {
@@ -396,6 +396,7 @@ const App: React.FC = () => {
       commentCount: 0,
       attachments: [],
       watchers: [],
+      history: [{ id: uuid(), createdAt: new Date().toISOString(), message: 'Создано' }],
     };
     setDraftTask(newTask);
     setModalTaskId(newTask.id);
@@ -415,6 +416,7 @@ const App: React.FC = () => {
       commentCount: 0,
       attachments: [],
       watchers: [],
+      history: [{ id: uuid(), createdAt: new Date().toISOString(), message: 'Создан по шаблону' }],
     };
     setDraftTask(newTask);
     setModalTaskId(newTask.id);

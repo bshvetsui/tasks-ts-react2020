@@ -6,6 +6,12 @@ export interface Attachment {
   url: string;
 }
 
+export interface ActivityEntry {
+  id: string;
+  createdAt: string;
+  message: string;
+}
+
 export type PriorityFilter = Priority | 'all';
 
 export interface LabelInfo {
@@ -26,6 +32,7 @@ export interface TaskItem {
   commentCount: number;
   attachments: Attachment[];
   watchers: string[];
+  history: ActivityEntry[];
 }
 
 export interface Column {

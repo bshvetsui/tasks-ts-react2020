@@ -22,6 +22,9 @@ export const initialBoard: BoardState = {
             { id: 'att-analytics-brief', label: 'Brief', url: 'https://example.com/brief.pdf' },
           ],
           watchers: ['Марина', 'Олег'],
+          history: [
+            { id: 'h1', createdAt: new Date().toISOString(), message: 'Создано' },
+          ],
         },
         {
           id: 'task-accessibility',
@@ -35,6 +38,9 @@ export const initialBoard: BoardState = {
           commentCount: 1,
           attachments: [],
           watchers: ['Андрей'],
+          history: [
+            { id: 'h2', createdAt: new Date().toISOString(), message: 'Добавлена в backlog' },
+          ],
         },
       ],
     },
@@ -56,6 +62,9 @@ export const initialBoard: BoardState = {
             { id: 'att-sync-spec', label: 'Spec', url: 'https://example.com/spec.docx' },
           ],
           watchers: ['Сергей'],
+          history: [
+            { id: 'h3', createdAt: new Date().toISOString(), message: 'Поставлена в работу' },
+          ],
         },
       ],
     },
@@ -75,6 +84,9 @@ export const initialBoard: BoardState = {
           commentCount: 6,
           attachments: [],
           watchers: ['QA'],
+          history: [
+            { id: 'h4', createdAt: new Date().toISOString(), message: 'Передано на ревью' },
+          ],
         },
       ],
     },
@@ -96,6 +108,9 @@ export const initialBoard: BoardState = {
             { id: 'att-styles-mock', label: 'Mock', url: 'https://example.com/mock.png' },
           ],
           watchers: ['Дизайн'],
+          history: [
+            { id: 'h5', createdAt: new Date().toISOString(), message: 'Завершено' },
+          ],
         },
       ],
     },
