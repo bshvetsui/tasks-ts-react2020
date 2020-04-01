@@ -6,6 +6,7 @@ import { useImmer } from 'use-immer';
 import { v4 as uuid } from 'uuid';
 import { TaskItem, LabelInfo, Priority } from '../types/board';
 import { AttachmentList } from './AttachmentList';
+import { ActivityTimeline } from './ActivityTimeline';
 import 'react-datepicker/dist/react-datepicker.css';
 
 interface TaskModalProps {
@@ -298,6 +299,10 @@ export const TaskModal: React.FC<TaskModalProps> = ({ isOpen, task, labels, onCl
               Добавить
             </SmallButton>
           </AttachmentForm>
+        </Section>
+        <Section>
+          <SectionLabel>История</SectionLabel>
+          <ActivityTimeline entries={draft.history} />
         </Section>
         <Controls>
           <ActionButton type="button" $variant="ghost" onClick={handleDuplicate}>
