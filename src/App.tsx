@@ -82,6 +82,12 @@ const QUICK_TEMPLATES = [
   { id: 'research', title: 'Исследование', priority: 'low' as const, labels: ['ux'] },
 ];
 
+const createHistoryEntry = (message: string) => ({
+  id: uuid(),
+  createdAt: new Date().toISOString(),
+  message,
+});
+
 const findTaskById = (state: BoardState, taskId: string): TaskItem | undefined => {
   for (const column of state.columns) {
     const candidate = column.tasks.find((task) => task.id === taskId);
@@ -270,6 +276,7 @@ const App: React.FC = () => {
             title: `${original.title} (копия)`,
             completed: false,
             blocked: false,
+            history: [...original.history, createHistoryEntry('Создана копия')],
           };
           column.tasks.splice(index + 1, 0, duplicate);
           break;
@@ -284,6 +291,7 @@ const App: React.FC = () => {
         const task = column.tasks.find((item) => item.id === taskId);
         if (task) {
           task.completed = !task.completed;
+          task.history.push(createHistoryEntry(task.completed ? 'Закрыто' : 'Возвращено в работу'));
           break;
         }
       }
@@ -366,15 +374,22 @@ const App: React.FC = () => {
   }, [updateBoard]);
 
   const handleModalSave = useCallback((updatedTask: TaskItem) => {
+    const historyEntry = createHistoryEntry(isCreating ? 'Добавлено в backlog' : 'Обновлено');
     updateBoard((draft) => {
       if (isCreating) {
         const targetColumn = draft.columns[0];
-        targetColumn.tasks.unshift(updatedTask);
+        targetColumn.tasks.unshift({
+          ...updatedTask,
+          history: [...updatedTask.history, historyEntry],
+        });
       } else {
         for (const column of draft.columns) {
           const index = column.tasks.findIndex((task) => task.id === updatedTask.id);
           if (index >= 0) {
-            column.tasks[index] = updatedTask;
+            column.tasks[index] = {
+              ...updatedTask,
+              history: [...updatedTask.history, historyEntry],
+            };
             break;
           }
         }
@@ -396,7 +411,7 @@ const App: React.FC = () => {
       commentCount: 0,
       attachments: [],
       watchers: [],
-      history: [{ id: uuid(), createdAt: new Date().toISOString(), message: 'Создано' }],
+      history: [createHistoryEntry('Создано')],
     };
     setDraftTask(newTask);
     setModalTaskId(newTask.id);
@@ -416,7 +431,7 @@ const App: React.FC = () => {
       commentCount: 0,
       attachments: [],
       watchers: [],
-      history: [{ id: uuid(), createdAt: new Date().toISOString(), message: 'Создан по шаблону' }],
+      history: [createHistoryEntry('Создан по шаблону')],
     };
     setDraftTask(newTask);
     setModalTaskId(newTask.id);
