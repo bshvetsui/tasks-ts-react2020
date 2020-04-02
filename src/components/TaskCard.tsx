@@ -137,6 +137,12 @@ const DueSoonBadge = styled.span`
   font-weight: 600;
 `;
 
+const ReminderNote = styled.div`
+  font-size: 11px;
+  color: ${({ theme }) => theme.colors.textMuted};
+  margin-top: 4px;
+`;
+
 const TaskCardComponent: React.FC<TaskCardProps> = ({
   task,
   index,
@@ -150,6 +156,7 @@ const TaskCardComponent: React.FC<TaskCardProps> = ({
   const overdue = isPast(new Date(task.deadline));
   const dueSoon = !overdue && differenceInCalendarDays(new Date(task.deadline), new Date()) <= 2;
   const dimmed = activePriority !== 'all' && task.priority !== activePriority;
+  const reminderLabel = task.reminderAt ? format(new Date(task.reminderAt), 'd MMM HH:mm', { locale: ru }) : null;
 
   return (
     <Draggable draggableId={task.id} index={index}>
@@ -208,6 +215,7 @@ const TaskCardComponent: React.FC<TaskCardProps> = ({
               {dueSoon && <DueSoonBadge>Скоро</DueSoonBadge>}
             </DeadlineGroup>
           </MetaRow>
+          {reminderLabel && <ReminderNote>Напомнить: {reminderLabel}</ReminderNote>}
         </CardShell>
       )}
     </Draggable>

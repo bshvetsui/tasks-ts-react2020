@@ -163,6 +163,12 @@ export const TaskModal: React.FC<TaskModalProps> = ({ isOpen, task, labels, onCl
     });
   }, [updateDraft]);
 
+  const handleReminderChange = useCallback((date: Date | null) => {
+    updateDraft((draftState) => {
+      draftState.reminderAt = date ? date.toISOString() : null;
+    });
+  }, [updateDraft]);
+
   const handleCommentCountChange = useCallback((value: string) => {
     const parsed = Number(value);
     updateDraft((draftState) => {
@@ -250,6 +256,19 @@ export const TaskModal: React.FC<TaskModalProps> = ({ isOpen, task, labels, onCl
         <Section>
           <SectionLabel>Дедлайн</SectionLabel>
           <StyledDatePicker selected={new Date(draft.deadline)} onChange={(date) => handleDeadlineChange(date)} />
+        </Section>
+        <Section>
+          <SectionLabel>Напоминание</SectionLabel>
+          <StyledDatePicker
+            selected={draft.reminderAt ? new Date(draft.reminderAt) : null}
+            onChange={(date) => handleReminderChange(date)}
+            isClearable
+          />
+          {draft.reminderAt && (
+            <SmallButton type="button" onClick={() => handleReminderChange(null)}>
+              Удалить напоминание
+            </SmallButton>
+          )}
         </Section>
         <Section>
           <SectionLabel>Приоритет</SectionLabel>

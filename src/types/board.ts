@@ -26,6 +26,7 @@ export interface TaskItem {
   description: string;
   priority: Priority;
   deadline: string;
+  reminderAt?: string | null;
   labels: string[];
   completed: boolean;
   blocked: boolean;
