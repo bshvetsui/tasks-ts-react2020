@@ -7,6 +7,8 @@ import { v4 as uuid } from 'uuid';
 import { TaskItem, LabelInfo, Priority } from '../types/board';
 import { AttachmentList } from './AttachmentList';
 import { ActivityTimeline } from './ActivityTimeline';
+import { WatcherSuggestions } from './WatcherSuggestions';
+import { availableWatchers } from '../mocks/watchers';
 import 'react-datepicker/dist/react-datepicker.css';
 
 interface TaskModalProps {
@@ -217,6 +219,17 @@ export const TaskModal: React.FC<TaskModalProps> = ({ isOpen, task, labels, onCl
     });
   }, [updateDraft]);
 
+  const handleWatcherSelect = useCallback((name: string) => {
+    updateDraft((draftState) => {
+      if (!draftState.watchers.includes(name)) {
+        draftState.watchers.push(name);
+      }
+      setWatchersInput(draftState.watchers.join(', '));
+    });
+  }, [updateDraft]);
+
+  const watcherSuggestions = availableWatchers.filter((name) => !draft.watchers.includes(name));
+
   return (
     <ReactModal
       isOpen={isOpen}
@@ -305,6 +318,9 @@ export const TaskModal: React.FC<TaskModalProps> = ({ isOpen, task, labels, onCl
         <Section>
           <SectionLabel>Наблюдатели (через запятую)</SectionLabel>
           <Input value={watchersInput} onChange={(event) => handleWatchersChange(event.target.value)} />
+          {watcherSuggestions.length > 0 && (
+            <WatcherSuggestions watchers={watcherSuggestions} onSelect={handleWatcherSelect} />
+          )}
         </Section>
         <Section>
           <SectionLabel>Вложения</SectionLabel>
