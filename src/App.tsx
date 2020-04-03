@@ -18,6 +18,7 @@ import { WatchersPanel } from './components/WatchersPanel';
 import { HotkeyLegend } from './components/HotkeyLegend';
 import { TaskTemplates } from './components/TaskTemplates';
 import { ReminderPanel } from './components/ReminderPanel';
+import { BulkActionsBar } from './components/BulkActionsBar';
 import { labels } from './mocks/labels';
 import { initialBoard } from './mocks/board';
 import { BoardState, TaskItem, PriorityFilter, LabelInfo, Priority } from './types/board';
@@ -117,6 +118,8 @@ const App: React.FC = () => {
   const [showOverdueOnly, setShowOverdueOnly] = useState(false);
   const [compactMode, setCompactMode] = useState(false);
   const [showHotkeys, setShowHotkeys] = useState(false);
+  const [selectionMode, setSelectionMode] = useState(false);
+  const [selectedTaskIds, setSelectedTaskIds] = useState<Set<string>>(new Set());
 
   const labelLookup = useMemo(() => labels.reduce<Record<string, LabelInfo>>((acc, label) => {
     acc[label.id] = label;
@@ -280,6 +283,23 @@ const App: React.FC = () => {
     setCompactMode((prev) => !prev);
   }, []);
 
+  const handleSelectionToggle = useCallback(() => {
+    setSelectionMode((prev) => !prev);
+    setSelectedTaskIds(new Set());
+  }, []);
+
+  const handleTaskSelectionChange = useCallback((taskId: string) => {
+    setSelectedTaskIds((prev) => {
+      const next = new Set(prev);
+      if (next.has(taskId)) {
+        next.delete(taskId);
+      } else {
+        next.add(taskId);
+      }
+      return next;
+    });
+  }, []);
+
   const handleSortModeChange = useCallback((mode: SortMode) => {
     setSortMode(mode);
   }, []);
@@ -387,6 +407,44 @@ const App: React.FC = () => {
     });
   }, [updateBoard]);
 
+  const handleBulkComplete = useCallback(() => {
+    if (selectedTaskIds.size === 0) {
+      return;
+    }
+    updateBoard((draft) => {
+      draft.columns.forEach((column) => {
+        column.tasks.forEach((task) => {
+          if (selectedTaskIds.has(task.id)) {
+            task.completed = true;
+            task.history.push(createHistoryEntry('Завершено через множественный выбор'));
+          }
+        });
+      });
+    });
+    setSelectedTaskIds(new Set());
+  }, [selectedTaskIds, updateBoard]);
+
+  const handleBulkUnblock = useCallback(() => {
+    if (selectedTaskIds.size === 0) {
+      return;
+    }
+    updateBoard((draft) => {
+      draft.columns.forEach((column) => {
+        column.tasks.forEach((task) => {
+          if (selectedTaskIds.has(task.id) && task.blocked) {
+            task.blocked = false;
+            task.history.push(createHistoryEntry('Разблокировано через множественный выбор'));
+          }
+        });
+      });
+    });
+    setSelectedTaskIds(new Set());
+  }, [selectedTaskIds, updateBoard]);
+
+  const handleClearSelection = useCallback(() => {
+    setSelectedTaskIds(new Set());
+  }, []);
+
   const handleResetBoard = useCallback(() => {
     resetStoredBoard();
     updateBoard(() => initialBoard);
@@ -400,6 +458,8 @@ const App: React.FC = () => {
     setSortMode('manual');
     setFocusedColumnId(null);
     setCompactMode(false);
+    setSelectionMode(false);
+    setSelectedTaskIds(new Set());
     setModalTaskId(null);
     setDraftTask(null);
     setIsCreating(false);
@@ -496,6 +556,14 @@ const App: React.FC = () => {
         <LabelLegend labels={labels} counts={labelCounts} />
         <WatchersPanel watchers={watcherStats} />
         {reminderQueue.length > 0 && <ReminderPanel tasks={reminderQueue} onClear={handleClearReminder} />}
+        {selectionMode && selectedTaskIds.size > 0 && (
+          <BulkActionsBar
+            count={selectedTaskIds.size}
+            onComplete={handleBulkComplete}
+            onUnblock={handleBulkUnblock}
+            onClear={handleClearSelection}
+          />
+        )}
         <TaskTemplates templates={QUICK_TEMPLATES} onSelect={handleTemplateSelect} />
         <ColumnLimits columns={board.columns} limits={columnLimits} onChange={handleLimitChange} onRename={handleRenameColumn} />
         <Toolbar
@@ -512,6 +580,9 @@ const App: React.FC = () => {
           onToggleOverdueOnly={handleOverdueFilterToggle}
           compactMode={compactMode}
           onToggleCompactMode={handleCompactModeToggle}
+          selectionMode={selectionMode}
+          onToggleSelectionMode={handleSelectionToggle}
+          selectedCount={selectedTaskIds.size}
         />
         <BoardActions
           onReset={handleResetBoard}
@@ -532,6 +603,9 @@ const App: React.FC = () => {
             focusedColumnId={focusedColumnId}
             onFocusColumn={handleFocusColumn}
             compact={compactMode}
+            selectionMode={selectionMode}
+            selectedTaskIds={selectedTaskIds}
+            onToggleSelect={handleTaskSelectionChange}
           />
         </DragDropContext>
         {activeTask && (

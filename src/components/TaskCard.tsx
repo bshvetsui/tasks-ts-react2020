@@ -143,6 +143,28 @@ const ReminderNote = styled.div`
   margin-top: 4px;
 `;
 
+const ActionRow = styled.div`
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+  gap: 8px;
+`;
+
+const CompleteButton = styled.button<{ $completed: boolean }>`
+  border: 1px solid ${({ theme }) => theme.colors.border};
+  border-radius: 8px;
+  padding: 4px 10px;
+  background: ${({ $completed, theme }) => ($completed ? theme.colors.success : 'transparent')};
+  color: ${({ $completed }) => ($completed ? '#0f172a' : 'inherit')};
+  cursor: pointer;
+  font-size: 11px;
+`;
+
+const SelectionCheckbox = styled.input`
+  margin: 0;
+`;
+
 const TaskCardComponent: React.FC<TaskCardProps> = ({
   task,
   index,
@@ -151,12 +173,22 @@ const TaskCardComponent: React.FC<TaskCardProps> = ({
   activePriority,
   onToggleComplete,
   compact = false,
+  selectionMode = false,
+  selected = false,
+  onSelectChange,
 }) => {
   const formattedDeadline = format(new Date(task.deadline), 'd MMM', { locale: ru });
   const overdue = isPast(new Date(task.deadline));
   const dueSoon = !overdue && differenceInCalendarDays(new Date(task.deadline), new Date()) <= 2;
   const dimmed = activePriority !== 'all' && task.priority !== activePriority;
   const reminderLabel = task.reminderAt ? format(new Date(task.reminderAt), 'd MMM HH:mm', { locale: ru }) : null;
+  const handleCardClick = () => {
+    if (selectionMode && onSelectChange) {
+      onSelectChange(task.id);
+      return;
+    }
+    onClick(task.id);
+  };
 
   return (
     <Draggable draggableId={task.id} index={index}>
@@ -169,9 +201,17 @@ const TaskCardComponent: React.FC<TaskCardProps> = ({
           $dimmed={dimmed}
           $priority={task.priority}
           $compact={compact}
-          onClick={() => onClick(task.id)}
+          onClick={handleCardClick}
         >
           <ActionRow>
+            {selectionMode && (
+              <SelectionCheckbox
+                type="checkbox"
+                checked={selected}
+                onChange={() => onSelectChange?.(task.id)}
+                onClick={(event) => event.stopPropagation()}
+              />
+            )}
             <Title $completed={task.completed}>{task.title}</Title>
             {onToggleComplete && (
               <CompleteButton
@@ -223,19 +263,3 @@ const TaskCardComponent: React.FC<TaskCardProps> = ({
 };
 
 export const TaskCard = React.memo(TaskCardComponent);
-const ActionRow = styled.div`
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 8px;
-`;
-
-const CompleteButton = styled.button<{ $completed: boolean }>`
-  border: 1px solid ${({ theme }) => theme.colors.border};
-  border-radius: 8px;
-  padding: 4px 10px;
-  background: ${({ $completed, theme }) => ($completed ? theme.colors.success : 'transparent')};
-  color: ${({ $completed }) => ($completed ? '#0f172a' : 'inherit')};
-  cursor: pointer;
-  font-size: 11px;
-`;

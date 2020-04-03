@@ -15,6 +15,9 @@ interface BoardProps {
   focusedColumnId?: string | null;
   onFocusColumn?: (columnId: string) => void;
   compact?: boolean;
+  selectionMode?: boolean;
+  selectedTaskIds?: Set<string>;
+  onToggleSelect?: (taskId: string) => void;
 }
 
 const BoardShell = styled.div`
@@ -36,6 +39,9 @@ export const Board: React.FC<BoardProps> = ({
   focusedColumnId,
   onFocusColumn,
   compact = false,
+  selectionMode = false,
+  selectedTaskIds,
+  onToggleSelect,
 }) => (
   <BoardShell>
     {columns.map((column) => (
@@ -52,6 +58,9 @@ export const Board: React.FC<BoardProps> = ({
         focused={focusedColumnId ? column.id === focusedColumnId : true}
         onFocus={onFocusColumn}
         compact={compact}
+        selectionMode={selectionMode}
+        selectedTaskIds={selectedTaskIds}
+        onToggleSelect={onToggleSelect}
       />
     ))}
   </BoardShell>

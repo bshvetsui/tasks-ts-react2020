@@ -16,6 +16,9 @@ interface ColumnProps {
   focused?: boolean;
   onFocus?: (columnId: string) => void;
   compact?: boolean;
+  selectionMode?: boolean;
+  selectedTaskIds?: Set<string>;
+  onToggleSelect?: (taskId: string) => void;
 }
 
 const ColumnShell = styled.div<{ $dimmed: boolean }>`
@@ -81,6 +84,9 @@ export const Column: React.FC<ColumnProps> = ({
   focused = true,
   onFocus,
   compact = false,
+  selectionMode = false,
+  selectedTaskIds,
+  onToggleSelect,
 }) => (
   <ColumnShell $dimmed={!focused}>
     <ColumnHeader>
@@ -119,6 +125,9 @@ export const Column: React.FC<ColumnProps> = ({
                 activePriority={activePriority}
                 onToggleComplete={onToggleComplete}
                 compact={compact}
+                selectionMode={selectionMode}
+                selected={Boolean(selectedTaskIds?.has(task.id))}
+                onSelectChange={onToggleSelect}
               />
             ))}
             {provided.placeholder}
