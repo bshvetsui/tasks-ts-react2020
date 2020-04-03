@@ -17,6 +17,7 @@ import { ColumnLimits } from './components/ColumnLimits';
 import { WatchersPanel } from './components/WatchersPanel';
 import { HotkeyLegend } from './components/HotkeyLegend';
 import { TaskTemplates } from './components/TaskTemplates';
+import { ReminderPanel } from './components/ReminderPanel';
 import { labels } from './mocks/labels';
 import { initialBoard } from './mocks/board';
 import { BoardState, TaskItem, PriorityFilter, LabelInfo, Priority } from './types/board';
@@ -75,6 +76,7 @@ const DEFAULT_LIMITS: Record<string, number> = {
 };
 
 const ARCHIVE_THRESHOLD_DAYS = 7;
+const REMINDER_THRESHOLD_DAYS = 3;
 
 const QUICK_TEMPLATES = [
   { id: 'bug', title: 'Баг', priority: 'high' as const, labels: ['bug', 'urgent'] },
@@ -145,6 +147,23 @@ const App: React.FC = () => {
     return Object.entries(counts)
       .map(([name, count]) => ({ name, count }))
       .sort((a, b) => b.count - a.count);
+  }, [board]);
+
+  const reminderQueue = useMemo(() => {
+    const now = new Date();
+    const tasks: TaskItem[] = [];
+    board.columns.forEach((column) => {
+      column.tasks.forEach((task) => {
+        if (task.reminderAt && !task.completed) {
+          const reminderDate = new Date(task.reminderAt);
+          const diff = differenceInCalendarDays(reminderDate, now);
+          if (diff <= REMINDER_THRESHOLD_DAYS && diff >= 0) {
+            tasks.push(task);
+          }
+        }
+      });
+    });
+    return tasks.sort((a, b) => new Date(a.reminderAt as string).getTime() - new Date(b.reminderAt as string).getTime());
   }, [board]);
 
   const metrics = useBoardMetrics(board);
@@ -355,6 +374,19 @@ const App: React.FC = () => {
     setShowHotkeys(false);
   }, []);
 
+  const handleClearReminder = useCallback((taskId: string) => {
+    updateBoard((draft) => {
+      for (const column of draft.columns) {
+        const task = column.tasks.find((item) => item.id === taskId);
+        if (task) {
+          task.reminderAt = null;
+          task.history.push(createHistoryEntry('Напоминание закрыто'));
+          break;
+        }
+      }
+    });
+  }, [updateBoard]);
+
   const handleResetBoard = useCallback(() => {
     resetStoredBoard();
     updateBoard(() => initialBoard);
@@ -463,6 +495,7 @@ const App: React.FC = () => {
         <LabelFilter labels={labels} selected={selectedLabels} onToggle={handleLabelToggle} />
         <LabelLegend labels={labels} counts={labelCounts} />
         <WatchersPanel watchers={watcherStats} />
+        {reminderQueue.length > 0 && <ReminderPanel tasks={reminderQueue} onClear={handleClearReminder} />}
         <TaskTemplates templates={QUICK_TEMPLATES} onSelect={handleTemplateSelect} />
         <ColumnLimits columns={board.columns} limits={columnLimits} onChange={handleLimitChange} onRename={handleRenameColumn} />
         <Toolbar
