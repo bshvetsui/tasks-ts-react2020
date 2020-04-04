@@ -20,6 +20,7 @@ import { TaskTemplates } from './components/TaskTemplates';
 import { ReminderPanel } from './components/ReminderPanel';
 import { BulkActionsBar } from './components/BulkActionsBar';
 import { labels } from './mocks/labels';
+import { availableWatchers } from './mocks/watchers';
 import { initialBoard } from './mocks/board';
 import { BoardState, TaskItem, PriorityFilter, LabelInfo, Priority } from './types/board';
 import { useBoardMetrics } from './hooks/useBoardMetrics';
@@ -56,6 +57,22 @@ const HelpButton = styled.button`
   width: 32px;
   height: 32px;
   cursor: pointer;
+`;
+
+const WatcherFilterRow = styled.div`
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+  color: ${({ theme }) => theme.colors.textMuted};
+`;
+
+const WatcherSelect = styled.select`
+  border-radius: 8px;
+  border: 1px solid ${({ theme }) => theme.colors.border};
+  background: ${({ theme }) => theme.colors.surfaceAlt};
+  color: ${({ theme }) => theme.colors.textPrimary};
+  padding: 6px 10px;
 `;
 
 const Subtitle = styled.p`
@@ -120,6 +137,7 @@ const App: React.FC = () => {
   const [showHotkeys, setShowHotkeys] = useState(false);
   const [selectionMode, setSelectionMode] = useState(false);
   const [selectedTaskIds, setSelectedTaskIds] = useState<Set<string>>(new Set());
+  const [watcherFilter, setWatcherFilter] = useState<string | null>(null);
 
   const labelLookup = useMemo(() => labels.reduce<Record<string, LabelInfo>>((acc, label) => {
     acc[label.id] = label;
@@ -194,6 +212,9 @@ const App: React.FC = () => {
       if (showOverdueOnly && !isPast(new Date(task.deadline))) {
         return false;
       }
+      if (watcherFilter && !task.watchers.includes(watcherFilter)) {
+        return false;
+      }
       return true;
     });
 
@@ -209,7 +230,7 @@ const App: React.FC = () => {
       ...column,
       tasks: sortedTasks,
     };
-  }), [board, normalizedQuery, selectedLabels, showCompletedOnly, showBlockedOnly, showOverdueOnly, sortMode]);
+  }), [board, normalizedQuery, selectedLabels, showCompletedOnly, showBlockedOnly, showOverdueOnly, watcherFilter, sortMode]);
 
   const activeTask = useMemo(() => {
     if (draftTask) {
@@ -281,6 +302,10 @@ const App: React.FC = () => {
 
   const handleCompactModeToggle = useCallback(() => {
     setCompactMode((prev) => !prev);
+  }, []);
+
+  const handleWatcherFilterChange = useCallback((value: string) => {
+    setWatcherFilter(value === '' ? null : value);
   }, []);
 
   const handleSelectionToggle = useCallback(() => {
@@ -555,6 +580,17 @@ const App: React.FC = () => {
         <LabelFilter labels={labels} selected={selectedLabels} onToggle={handleLabelToggle} />
         <LabelLegend labels={labels} counts={labelCounts} />
         <WatchersPanel watchers={watcherStats} />
+        <WatcherFilterRow>
+          <span>Фильтр по наблюдателю:</span>
+          <WatcherSelect value={watcherFilter ?? ''} onChange={(event) => handleWatcherFilterChange(event.target.value)}>
+            <option value="">Все</option>
+            {availableWatchers.map((name) => (
+              <option key={name} value={name}>
+                {name}
+              </option>
+            ))}
+          </WatcherSelect>
+        </WatcherFilterRow>
         {reminderQueue.length > 0 && <ReminderPanel tasks={reminderQueue} onClear={handleClearReminder} />}
         {selectionMode && selectedTaskIds.size > 0 && (
           <BulkActionsBar
