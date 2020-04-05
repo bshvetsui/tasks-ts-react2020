@@ -373,6 +373,21 @@ const App: React.FC = () => {
     setFocusedColumnId((prev) => (prev === columnId ? null : columnId));
   }, []);
 
+  const handleMoveColumn = useCallback((columnId: string, direction: 'left' | 'right') => {
+    updateBoard((draft) => {
+      const index = draft.columns.findIndex((column) => column.id === columnId);
+      if (index === -1) {
+        return;
+      }
+      const targetIndex = direction === 'left' ? index - 1 : index + 1;
+      if (targetIndex < 0 || targetIndex >= draft.columns.length) {
+        return;
+      }
+      const [removed] = draft.columns.splice(index, 1);
+      draft.columns.splice(targetIndex, 0, removed);
+    });
+  }, [updateBoard]);
+
   const handleExportBoard = useCallback(() => {
     const data = JSON.stringify(board, null, 2);
     const blob = new Blob([data], { type: 'application/json' });
@@ -642,6 +657,7 @@ const App: React.FC = () => {
             selectionMode={selectionMode}
             selectedTaskIds={selectedTaskIds}
             onToggleSelect={handleTaskSelectionChange}
+            onMoveColumn={handleMoveColumn}
           />
         </DragDropContext>
         {activeTask && (

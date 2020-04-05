@@ -19,6 +19,7 @@ interface ColumnProps {
   selectionMode?: boolean;
   selectedTaskIds?: Set<string>;
   onToggleSelect?: (taskId: string) => void;
+  onMove?: (columnId: string, direction: 'left' | 'right') => void;
 }
 
 const ColumnShell = styled.div<{ $dimmed: boolean }>`
@@ -64,6 +65,10 @@ const FocusButton = styled(CollapseButton)`
   color: ${({ theme }) => theme.colors.accent};
 `;
 
+const MoveButton = styled(CollapseButton)`
+  color: ${({ theme }) => theme.colors.textPrimary};
+`;
+
 const TasksPlaceholder = styled.div<{ $isDraggingOver: boolean }>`
   flex: 1;
   min-height: 40px;
@@ -87,6 +92,7 @@ export const Column: React.FC<ColumnProps> = ({
   selectionMode = false,
   selectedTaskIds,
   onToggleSelect,
+  onMove,
 }) => (
   <ColumnShell $dimmed={!focused}>
     <ColumnHeader>
@@ -104,6 +110,16 @@ export const Column: React.FC<ColumnProps> = ({
           <FocusButton type="button" onClick={() => onFocus(column.id)}>
             {focused ? 'Снять фокус' : 'Фокус'}
           </FocusButton>
+        )}
+        {onMove && (
+          <>
+            <MoveButton type="button" onClick={() => onMove(column.id, 'left')}>
+              ←
+            </MoveButton>
+            <MoveButton type="button" onClick={() => onMove(column.id, 'right')}>
+              →
+            </MoveButton>
+          </>
         )}
       </div>
     </ColumnHeader>
