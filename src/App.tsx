@@ -95,6 +95,7 @@ const DEFAULT_LIMITS: Record<string, number> = {
 
 const ARCHIVE_THRESHOLD_DAYS = 7;
 const REMINDER_THRESHOLD_DAYS = 3;
+const FILTER_STORAGE_KEY = 'tasks-board-filters';
 
 const QUICK_TEMPLATES = [
   { id: 'bug', title: 'Баг', priority: 'high' as const, labels: ['bug', 'urgent'] },
@@ -107,6 +108,27 @@ const createHistoryEntry = (message: string) => ({
   createdAt: new Date().toISOString(),
   message,
 });
+
+const loadFilterState = () => {
+  if (typeof window === 'undefined') {
+    return null;
+  }
+  try {
+    const raw = localStorage.getItem(FILTER_STORAGE_KEY);
+    return raw ? JSON.parse(raw) : null;
+  } catch (error) {
+    console.warn('Не удалось загрузить фильтры', error);
+    return null;
+  }
+};
+
+const saveFilterState = (data: unknown) => {
+  try {
+    localStorage.setItem(FILTER_STORAGE_KEY, JSON.stringify(data));
+  } catch (error) {
+    console.warn('Не удалось сохранить фильтры', error);
+  }
+};
 
 const findTaskById = (state: BoardState, taskId: string): TaskItem | undefined => {
   for (const column of state.columns) {
@@ -186,6 +208,53 @@ const App: React.FC = () => {
     });
     return tasks.sort((a, b) => new Date(a.reminderAt as string).getTime() - new Date(b.reminderAt as string).getTime());
   }, [board]);
+
+  useEffect(() => {
+    const stored = loadFilterState();
+    if (stored) {
+      if (stored.priorityFilter) {
+        setPriorityFilter(stored.priorityFilter);
+      }
+      if (stored.selectedLabels) {
+        setSelectedLabels(stored.selectedLabels);
+      }
+      if (stored.searchQuery) {
+        setSearchQuery(stored.searchQuery);
+      }
+      if (typeof stored.showCompletedOnly === 'boolean') {
+        setShowCompletedOnly(stored.showCompletedOnly);
+      }
+      if (typeof stored.showBlockedOnly === 'boolean') {
+        setShowBlockedOnly(stored.showBlockedOnly);
+      }
+      if (typeof stored.showOverdueOnly === 'boolean') {
+        setShowOverdueOnly(stored.showOverdueOnly);
+      }
+      if (stored.sortMode) {
+        setSortMode(stored.sortMode);
+      }
+      if (typeof stored.compactMode === 'boolean') {
+        setCompactMode(stored.compactMode);
+      }
+      if (stored.watcherFilter) {
+        setWatcherFilter(stored.watcherFilter);
+      }
+    }
+  }, []);
+
+  useEffect(() => {
+    saveFilterState({
+      priorityFilter,
+      selectedLabels,
+      searchQuery,
+      showCompletedOnly,
+      showBlockedOnly,
+      showOverdueOnly,
+      sortMode,
+      compactMode,
+      watcherFilter,
+    });
+  }, [priorityFilter, selectedLabels, searchQuery, showCompletedOnly, showBlockedOnly, showOverdueOnly, sortMode, compactMode, watcherFilter]);
 
   const metrics = useBoardMetrics(board);
 
