@@ -727,6 +727,7 @@ const App: React.FC = () => {
             selectedTaskIds={selectedTaskIds}
             onToggleSelect={handleTaskSelectionChange}
             onMoveColumn={handleMoveColumn}
+            searchQuery={normalizedQuery}
           />
         </DragDropContext>
         {activeTask && (

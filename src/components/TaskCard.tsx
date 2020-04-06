@@ -5,6 +5,14 @@ import { differenceInCalendarDays, format, isPast } from 'date-fns';
 import { ru } from 'date-fns/locale';
 import { TaskItem, LabelInfo, PriorityFilter, Priority } from '../types/board';
 
+const escapeRegExp = (value: string) => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+const Highlight = styled.mark`
+  background: ${({ theme }) => theme.colors.accent};
+  color: #0f172a;
+  padding: 0 2px;
+`;
+
 interface TaskCardProps {
   task: TaskItem;
   index: number;
@@ -13,6 +21,10 @@ interface TaskCardProps {
   activePriority: PriorityFilter;
   onToggleComplete?: (taskId: string) => void;
   compact?: boolean;
+  selectionMode?: boolean;
+  selected?: boolean;
+  onSelectChange?: (taskId: string) => void;
+  searchQuery?: string;
 }
 
 const CardShell = styled.div<{ $isDragging: boolean; $dimmed: boolean; $priority: Priority; $compact: boolean }>`
@@ -165,6 +177,18 @@ const SelectionCheckbox = styled.input`
   margin: 0;
 `;
 
+const highlightMatch = (text: string, query?: string) => {
+  if (!query?.trim()) {
+    return text;
+  }
+  const escaped = escapeRegExp(query.trim());
+  const regex = new RegExp(`(${escaped})`, 'gi');
+  const lowered = query.trim().toLowerCase();
+  return text.split(regex).map((part, index) => (
+    part.toLowerCase() === lowered ? <Highlight key={`${part}-${index}`}>{part}</Highlight> : part
+  ));
+};
+
 const TaskCardComponent: React.FC<TaskCardProps> = ({
   task,
   index,
@@ -176,12 +200,15 @@ const TaskCardComponent: React.FC<TaskCardProps> = ({
   selectionMode = false,
   selected = false,
   onSelectChange,
+  searchQuery,
 }) => {
   const formattedDeadline = format(new Date(task.deadline), 'd MMM', { locale: ru });
   const overdue = isPast(new Date(task.deadline));
   const dueSoon = !overdue && differenceInCalendarDays(new Date(task.deadline), new Date()) <= 2;
   const dimmed = activePriority !== 'all' && task.priority !== activePriority;
   const reminderLabel = task.reminderAt ? format(new Date(task.reminderAt), 'd MMM HH:mm', { locale: ru }) : null;
+  const highlightedTitle = highlightMatch(task.title, searchQuery);
+  const highlightedDescription = highlightMatch(task.description, searchQuery);
   const handleCardClick = () => {
     if (selectionMode && onSelectChange) {
       onSelectChange(task.id);
@@ -212,7 +239,7 @@ const TaskCardComponent: React.FC<TaskCardProps> = ({
                 onClick={(event) => event.stopPropagation()}
               />
             )}
-            <Title $completed={task.completed}>{task.title}</Title>
+            <Title $completed={task.completed}>{highlightedTitle}</Title>
             {onToggleComplete && (
               <CompleteButton
                 type="button"
@@ -226,7 +253,7 @@ const TaskCardComponent: React.FC<TaskCardProps> = ({
               </CompleteButton>
             )}
           </ActionRow>
-          <Description $compact={compact}>{task.description}</Description>
+          <Description $compact={compact}>{highlightedDescription}</Description>
           <ChipRow>
             {task.commentCount > 0 && <InfoChip>Комментарии: {task.commentCount}</InfoChip>}
             {task.attachments.length > 0 && <InfoChip>Файлы: {task.attachments.length}</InfoChip>}
