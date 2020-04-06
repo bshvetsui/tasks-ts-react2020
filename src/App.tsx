@@ -160,6 +160,7 @@ const App: React.FC = () => {
   const [selectionMode, setSelectionMode] = useState(false);
   const [selectedTaskIds, setSelectedTaskIds] = useState<Set<string>>(new Set());
   const [watcherFilter, setWatcherFilter] = useState<string | null>(null);
+  const [withAttachmentsOnly, setWithAttachmentsOnly] = useState(false);
 
   const labelLookup = useMemo(() => labels.reduce<Record<string, LabelInfo>>((acc, label) => {
     acc[label.id] = label;
@@ -239,6 +240,9 @@ const App: React.FC = () => {
       if (stored.watcherFilter) {
         setWatcherFilter(stored.watcherFilter);
       }
+      if (typeof stored.withAttachmentsOnly === 'boolean') {
+        setWithAttachmentsOnly(stored.withAttachmentsOnly);
+      }
     }
   }, []);
 
@@ -253,8 +257,9 @@ const App: React.FC = () => {
       sortMode,
       compactMode,
       watcherFilter,
+      withAttachmentsOnly,
     });
-  }, [priorityFilter, selectedLabels, searchQuery, showCompletedOnly, showBlockedOnly, showOverdueOnly, sortMode, compactMode, watcherFilter]);
+  }, [priorityFilter, selectedLabels, searchQuery, showCompletedOnly, showBlockedOnly, showOverdueOnly, sortMode, compactMode, watcherFilter, withAttachmentsOnly]);
 
   const metrics = useBoardMetrics(board);
 
@@ -284,6 +289,9 @@ const App: React.FC = () => {
       if (watcherFilter && !task.watchers.includes(watcherFilter)) {
         return false;
       }
+      if (withAttachmentsOnly && task.attachments.length === 0) {
+        return false;
+      }
       return true;
     });
 
@@ -299,7 +307,7 @@ const App: React.FC = () => {
       ...column,
       tasks: sortedTasks,
     };
-  }), [board, normalizedQuery, selectedLabels, showCompletedOnly, showBlockedOnly, showOverdueOnly, watcherFilter, sortMode]);
+  }), [board, normalizedQuery, selectedLabels, showCompletedOnly, showBlockedOnly, showOverdueOnly, watcherFilter, withAttachmentsOnly, sortMode]);
 
   const activeTask = useMemo(() => {
     if (draftTask) {
@@ -375,6 +383,10 @@ const App: React.FC = () => {
 
   const handleWatcherFilterChange = useCallback((value: string) => {
     setWatcherFilter(value === '' ? null : value);
+  }, []);
+
+  const handleAttachmentsFilterToggle = useCallback(() => {
+    setWithAttachmentsOnly((prev) => !prev);
   }, []);
 
   const handleSelectionToggle = useCallback(() => {
@@ -703,6 +715,8 @@ const App: React.FC = () => {
           selectionMode={selectionMode}
           onToggleSelectionMode={handleSelectionToggle}
           selectedCount={selectedTaskIds.size}
+          withAttachmentsOnly={withAttachmentsOnly}
+          onToggleAttachmentsOnly={handleAttachmentsFilterToggle}
         />
         <BoardActions
           onReset={handleResetBoard}

@@ -21,6 +21,8 @@ interface ToolbarProps {
   selectionMode: boolean;
   onToggleSelectionMode: () => void;
   selectedCount: number;
+  withAttachmentsOnly: boolean;
+  onToggleAttachmentsOnly: () => void;
 }
 
 const Bar = styled.div`
@@ -90,6 +92,8 @@ export const Toolbar: React.FC<ToolbarProps> = ({
   selectionMode,
   onToggleSelectionMode,
   selectedCount,
+  withAttachmentsOnly,
+  onToggleAttachmentsOnly,
 }) => (
   <Bar>
     <FilterGroup>
@@ -113,6 +117,9 @@ export const Toolbar: React.FC<ToolbarProps> = ({
       </ToggleCompleted>
       <ToggleCompleted type="button" $active={compactMode} onClick={onToggleCompactMode}>
         Компактный режим
+      </ToggleCompleted>
+      <ToggleCompleted type="button" $active={withAttachmentsOnly} onClick={onToggleAttachmentsOnly}>
+        Только с файлами
       </ToggleCompleted>
       <ToggleCompleted type="button" $active={selectionMode} onClick={onToggleSelectionMode}>
         Выбор ({selectedCount})
