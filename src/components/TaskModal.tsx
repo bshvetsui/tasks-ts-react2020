@@ -186,6 +186,14 @@ export const TaskModal: React.FC<TaskModalProps> = ({ isOpen, task, labels, onCl
     onDuplicate(draft);
   }, [draft, onDuplicate]);
 
+  const handleCopyJson = useCallback(() => {
+    try {
+      navigator.clipboard.writeText(JSON.stringify(draft, null, 2));
+    } catch (error) {
+      console.warn('Не удалось скопировать задачу', error);
+    }
+  }, [draft]);
+
   const handleAttachmentAdd = useCallback(() => {
     if (!attachmentLabel.trim() || !attachmentUrl.trim()) {
       return;
@@ -342,6 +350,9 @@ export const TaskModal: React.FC<TaskModalProps> = ({ isOpen, task, labels, onCl
         <Controls>
           <ActionButton type="button" $variant="ghost" onClick={handleDuplicate}>
             Дублировать
+          </ActionButton>
+          <ActionButton type="button" $variant="ghost" onClick={handleCopyJson}>
+            Скопировать JSON
           </ActionButton>
           <ActionButton type="button" $variant="ghost" onClick={onClose}>
             Отмена
