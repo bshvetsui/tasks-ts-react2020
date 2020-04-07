@@ -78,6 +78,20 @@ const TasksPlaceholder = styled.div<{ $isDraggingOver: boolean }>`
   padding: 4px;
 `;
 
+const ProgressBar = styled.div`
+  height: 4px;
+  border-radius: 999px;
+  background: ${({ theme }) => theme.colors.border};
+  margin-bottom: 8px;
+  overflow: hidden;
+`;
+
+const ProgressValue = styled.div<{ $value: number }>`
+  height: 4px;
+  width: ${({ $value }) => `${$value}%`};
+  background: ${({ theme }) => theme.colors.accent};
+`;
+
 export const Column: React.FC<ColumnProps> = ({
   column,
   labelLookup,
@@ -125,6 +139,14 @@ export const Column: React.FC<ColumnProps> = ({
         )}
       </div>
     </ColumnHeader>
+    <ProgressBar>
+      <ProgressValue
+        $value={Math.min(
+          100,
+          (column.tasks.filter((task) => task.completed).length / Math.max(column.tasks.length || 1, 1)) * 100,
+        )}
+      />
+    </ProgressBar>
     {!collapsed && (
       <Droppable droppableId={column.id}>
         {(provided, snapshot) => (
