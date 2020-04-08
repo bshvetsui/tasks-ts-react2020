@@ -20,6 +20,7 @@ import { TaskTemplates } from './components/TaskTemplates';
 import { ReminderPanel } from './components/ReminderPanel';
 import { BulkActionsBar } from './components/BulkActionsBar';
 import { PinnedTasksPanel } from './components/PinnedTasksPanel';
+import { HealthPanel } from './components/HealthPanel';
 import { labels } from './mocks/labels';
 import { availableWatchers } from './mocks/watchers';
 import { initialBoard } from './mocks/board';
@@ -221,6 +222,22 @@ const App: React.FC = () => {
       });
     });
     return list;
+  }, [board]);
+
+  const boardHealth = useMemo(() => {
+    let blocked = 0;
+    let overdue = 0;
+    board.columns.forEach((column) => {
+      column.tasks.forEach((task) => {
+        if (task.blocked) {
+          blocked += 1;
+        }
+        if (isPast(new Date(task.deadline)) && !task.completed) {
+          overdue += 1;
+        }
+      });
+    });
+    return { blocked, overdue };
   }, [board]);
 
   useEffect(() => {
@@ -700,6 +717,7 @@ const App: React.FC = () => {
           <Subtitle>Клавиша N — создать задачу, Esc — закрыть всплывающее окно</Subtitle>
         </Header>
         <SummaryBar metrics={metrics} />
+        <HealthPanel blocked={boardHealth.blocked} overdue={boardHealth.overdue} pinned={pinnedTasks.length} />
         <SearchInput value={searchQuery} onChange={setSearchQuery} />
         <LabelFilter labels={labels} selected={selectedLabels} onToggle={handleLabelToggle} />
         <LabelLegend labels={labels} counts={labelCounts} />
