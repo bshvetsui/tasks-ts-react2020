@@ -21,6 +21,7 @@ interface ColumnProps {
   onToggleSelect?: (taskId: string) => void;
   onMove?: (columnId: string, direction: 'left' | 'right') => void;
   searchQuery?: string;
+  onTogglePin?: (taskId: string) => void;
 }
 
 const ColumnShell = styled.div<{ $dimmed: boolean }>`
@@ -109,6 +110,7 @@ export const Column: React.FC<ColumnProps> = ({
   onToggleSelect,
   onMove,
   searchQuery,
+  onTogglePin,
 }) => (
   <ColumnShell $dimmed={!focused}>
     <ColumnHeader>
@@ -169,6 +171,7 @@ export const Column: React.FC<ColumnProps> = ({
                 selected={Boolean(selectedTaskIds?.has(task.id))}
                 onSelectChange={onToggleSelect}
                 searchQuery={searchQuery}
+                onTogglePin={onTogglePin}
               />
             ))}
             {provided.placeholder}

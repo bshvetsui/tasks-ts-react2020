@@ -25,6 +25,7 @@ interface TaskCardProps {
   selected?: boolean;
   onSelectChange?: (taskId: string) => void;
   searchQuery?: string;
+  onTogglePin?: (taskId: string) => void;
 }
 
 const CardShell = styled.div<{ $isDragging: boolean; $dimmed: boolean; $priority: Priority; $compact: boolean }>`
@@ -177,6 +178,14 @@ const SelectionCheckbox = styled.input`
   margin: 0;
 `;
 
+const PinButton = styled.button<{ $active: boolean }>`
+  border: none;
+  background: transparent;
+  color: ${({ $active, theme }) => ($active ? theme.colors.accent : theme.colors.textMuted)};
+  cursor: pointer;
+  font-size: 16px;
+`;
+
 const highlightMatch = (text: string, query?: string) => {
   if (!query?.trim()) {
     return text;
@@ -201,6 +210,7 @@ const TaskCardComponent: React.FC<TaskCardProps> = ({
   selected = false,
   onSelectChange,
   searchQuery,
+  onTogglePin,
 }) => {
   const formattedDeadline = format(new Date(task.deadline), 'd MMM', { locale: ru });
   const overdue = isPast(new Date(task.deadline));
@@ -240,6 +250,18 @@ const TaskCardComponent: React.FC<TaskCardProps> = ({
               />
             )}
             <Title $completed={task.completed}>{highlightedTitle}</Title>
+            {onTogglePin && (
+              <PinButton
+                type="button"
+                $active={task.pinned}
+                onClick={(event) => {
+                  event.stopPropagation();
+                  onTogglePin(task.id);
+                }}
+              >
+                {task.pinned ? '★' : '☆'}
+              </PinButton>
+            )}
             {onToggleComplete && (
               <CompleteButton
                 type="button"

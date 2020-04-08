@@ -19,6 +19,7 @@ import { HotkeyLegend } from './components/HotkeyLegend';
 import { TaskTemplates } from './components/TaskTemplates';
 import { ReminderPanel } from './components/ReminderPanel';
 import { BulkActionsBar } from './components/BulkActionsBar';
+import { PinnedTasksPanel } from './components/PinnedTasksPanel';
 import { labels } from './mocks/labels';
 import { availableWatchers } from './mocks/watchers';
 import { initialBoard } from './mocks/board';
@@ -208,6 +209,18 @@ const App: React.FC = () => {
       });
     });
     return tasks.sort((a, b) => new Date(a.reminderAt as string).getTime() - new Date(b.reminderAt as string).getTime());
+  }, [board]);
+
+  const pinnedTasks = useMemo(() => {
+    const list: TaskItem[] = [];
+    board.columns.forEach((column) => {
+      column.tasks.forEach((task) => {
+        if (task.pinned) {
+          list.push(task);
+        }
+      });
+    });
+    return list;
   }, [board]);
 
   useEffect(() => {
@@ -528,6 +541,19 @@ const App: React.FC = () => {
     });
   }, [updateBoard]);
 
+  const handleTogglePin = useCallback((taskId: string) => {
+    updateBoard((draft) => {
+      for (const column of draft.columns) {
+        const task = column.tasks.find((item) => item.id === taskId);
+        if (task) {
+          task.pinned = !task.pinned;
+          task.history.push(createHistoryEntry(task.pinned ? 'Закреплено' : 'Откреплено'));
+          break;
+        }
+      }
+    });
+  }, [updateBoard]);
+
   const handleBulkComplete = useCallback(() => {
     if (selectedTaskIds.size === 0) {
       return;
@@ -626,6 +652,7 @@ const App: React.FC = () => {
       attachments: [],
       watchers: [],
       history: [createHistoryEntry('Создано')],
+      pinned: false,
     };
     setDraftTask(newTask);
     setModalTaskId(newTask.id);
@@ -647,6 +674,7 @@ const App: React.FC = () => {
       attachments: [],
       watchers: [],
       history: [createHistoryEntry('Создан по шаблону')],
+      pinned: false,
     };
     setDraftTask(newTask);
     setModalTaskId(newTask.id);
@@ -675,6 +703,7 @@ const App: React.FC = () => {
         <SearchInput value={searchQuery} onChange={setSearchQuery} />
         <LabelFilter labels={labels} selected={selectedLabels} onToggle={handleLabelToggle} />
         <LabelLegend labels={labels} counts={labelCounts} />
+        {pinnedTasks.length > 0 && <PinnedTasksPanel tasks={pinnedTasks} onOpen={handleTaskClick} />}
         <WatchersPanel watchers={watcherStats} />
         <WatcherFilterRow>
           <span>Фильтр по наблюдателю:</span>
@@ -742,6 +771,7 @@ const App: React.FC = () => {
             onToggleSelect={handleTaskSelectionChange}
             onMoveColumn={handleMoveColumn}
             searchQuery={normalizedQuery}
+            onTogglePin={handleTogglePin}
           />
         </DragDropContext>
         {activeTask && (

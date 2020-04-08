@@ -34,6 +34,7 @@ export interface TaskItem {
   attachments: Attachment[];
   watchers: string[];
   history: ActivityEntry[];
+  pinned: boolean;
 }
 
 export interface Column {

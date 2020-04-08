@@ -20,6 +20,7 @@ interface BoardProps {
   onToggleSelect?: (taskId: string) => void;
   onMoveColumn?: (columnId: string, direction: 'left' | 'right') => void;
   searchQuery?: string;
+  onTogglePin?: (taskId: string) => void;
 }
 
 const BoardShell = styled.div`
@@ -46,6 +47,7 @@ export const Board: React.FC<BoardProps> = ({
   onToggleSelect,
   onMoveColumn,
   searchQuery,
+  onTogglePin,
 }) => (
   <BoardShell>
     {columns.map((column) => (
@@ -67,6 +69,7 @@ export const Board: React.FC<BoardProps> = ({
         onToggleSelect={onToggleSelect}
         onMove={onMoveColumn}
         searchQuery={searchQuery}
+        onTogglePin={onTogglePin}
       />
     ))}
   </BoardShell>

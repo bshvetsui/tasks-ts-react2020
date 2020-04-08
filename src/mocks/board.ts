@@ -26,6 +26,7 @@ export const initialBoard: BoardState = {
           history: [
             { id: 'h1', createdAt: new Date().toISOString(), message: 'Создано' },
           ],
+          pinned: true,
         },
         {
           id: 'task-accessibility',
@@ -43,6 +44,7 @@ export const initialBoard: BoardState = {
           history: [
             { id: 'h2', createdAt: new Date().toISOString(), message: 'Добавлена в backlog' },
           ],
+          pinned: false,
         },
       ],
     },
@@ -68,6 +70,7 @@ export const initialBoard: BoardState = {
           history: [
             { id: 'h3', createdAt: new Date().toISOString(), message: 'Поставлена в работу' },
           ],
+          pinned: false,
         },
       ],
     },
@@ -91,6 +94,7 @@ export const initialBoard: BoardState = {
           history: [
             { id: 'h4', createdAt: new Date().toISOString(), message: 'Передано на ревью' },
           ],
+          pinned: true,
         },
       ],
     },
@@ -116,6 +120,7 @@ export const initialBoard: BoardState = {
           history: [
             { id: 'h5', createdAt: new Date().toISOString(), message: 'Завершено' },
           ],
+          pinned: false,
         },
       ],
     },
