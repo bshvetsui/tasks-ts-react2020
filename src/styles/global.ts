@@ -1,19 +1,5 @@
-import { createGlobalStyle, DefaultTheme } from 'styled-components';
-
-export const theme: DefaultTheme = {
-  colors: {
-    background: '#0d1117',
-    surface: '#161b22',
-    surfaceAlt: '#1f2933',
-    border: '#30363d',
-    textPrimary: '#f5f5f5',
-    textMuted: '#94a3b8',
-    accent: '#3b82f6',
-    accentMuted: '#1d4ed8',
-    danger: '#f87171',
-    success: '#34d399',
-  },
-};
+import { createGlobalStyle } from 'styled-components';
+import { darkTheme } from './themes';
 
 export const GlobalStyle = createGlobalStyle`
   *, *::before, *::after {

@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { ThemeProvider } from 'styled-components';
 import { differenceInCalendarDays, isPast } from 'date-fns';
 import styled from 'styled-components';
 import { DragDropContext, DropResult } from 'react-beautiful-dnd';
@@ -24,6 +25,7 @@ import { HealthPanel } from './components/HealthPanel';
 import { labels } from './mocks/labels';
 import { availableWatchers } from './mocks/watchers';
 import { initialBoard } from './mocks/board';
+import { darkTheme, sunsetTheme } from './styles/themes';
 import { BoardState, TaskItem, PriorityFilter, LabelInfo, Priority } from './types/board';
 import { useBoardMetrics } from './hooks/useBoardMetrics';
 import { loadBoardState, resetStoredBoard, saveBoardState } from './utils/storage';
@@ -58,6 +60,15 @@ const HelpButton = styled.button`
   color: ${({ theme }) => theme.colors.textPrimary};
   width: 32px;
   height: 32px;
+  cursor: pointer;
+`;
+
+const ThemeToggle = styled.button`
+  border-radius: 999px;
+  border: 1px solid ${({ theme }) => theme.colors.border};
+  background: transparent;
+  color: ${({ theme }) => theme.colors.textPrimary};
+  padding: 4px 10px;
   cursor: pointer;
 `;
 
@@ -163,6 +174,7 @@ const App: React.FC = () => {
   const [selectedTaskIds, setSelectedTaskIds] = useState<Set<string>>(new Set());
   const [watcherFilter, setWatcherFilter] = useState<string | null>(null);
   const [withAttachmentsOnly, setWithAttachmentsOnly] = useState(false);
+  const [themeName, setThemeName] = useState<'dark' | 'sunset'>('dark');
 
   const labelLookup = useMemo(() => labels.reduce<Record<string, LabelInfo>>((acc, label) => {
     acc[label.id] = label;
@@ -417,6 +429,10 @@ const App: React.FC = () => {
 
   const handleAttachmentsFilterToggle = useCallback(() => {
     setWithAttachmentsOnly((prev) => !prev);
+  }, []);
+
+  const handleThemeToggle = useCallback(() => {
+    setThemeName((prev) => (prev === 'dark' ? 'sunset' : 'dark'));
   }, []);
 
   const handleSelectionToggle = useCallback(() => {
@@ -704,15 +720,23 @@ const App: React.FC = () => {
     SHOW_HELP: () => setShowHotkeys(true),
   }), [handleCreateTask, handleModalClose]);
 
+  const activeTheme = themeName === 'dark' ? darkTheme : sunsetTheme;
+
   return (
-    <HotKeys keyMap={keyMap} handlers={handlers} allowChanges>
-      <Page>
+    <ThemeProvider theme={activeTheme}>
+      <HotKeys keyMap={keyMap} handlers={handlers} allowChanges>
+        <Page>
         <Header>
           <TitleRow>
             <Title>Task Board</Title>
-            <HelpButton type="button" onClick={() => setShowHotkeys(true)}>
-              ?
-            </HelpButton>
+            <div>
+              <ThemeToggle type="button" onClick={handleThemeToggle}>
+                Тема: {themeName === 'dark' ? 'Ночь' : 'Закат'}
+              </ThemeToggle>
+              <HelpButton type="button" onClick={() => setShowHotkeys(true)}>
+                ?
+              </HelpButton>
+            </div>
           </TitleRow>
           <Subtitle>Клавиша N — создать задачу, Esc — закрыть всплывающее окно</Subtitle>
         </Header>
@@ -803,8 +827,9 @@ const App: React.FC = () => {
           />
         )}
         {showHotkeys && <HotkeyLegend onClose={handleCloseHotkeys} />}
-      </Page>
-    </HotKeys>
+        </Page>
+      </HotKeys>
+    </ThemeProvider>
   );
 };
 
