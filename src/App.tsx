@@ -22,6 +22,7 @@ import { ReminderPanel } from './components/ReminderPanel';
 import { BulkActionsBar } from './components/BulkActionsBar';
 import { PinnedTasksPanel } from './components/PinnedTasksPanel';
 import { HealthPanel } from './components/HealthPanel';
+import { NotificationList } from './components/NotificationList';
 import { labels } from './mocks/labels';
 import { availableWatchers } from './mocks/watchers';
 import { initialBoard } from './mocks/board';
@@ -175,6 +176,7 @@ const App: React.FC = () => {
   const [watcherFilter, setWatcherFilter] = useState<string | null>(null);
   const [withAttachmentsOnly, setWithAttachmentsOnly] = useState(false);
   const [themeName, setThemeName] = useState<'dark' | 'sunset'>('dark');
+  const [notifications, setNotifications] = useState<string[]>([]);
 
   const labelLookup = useMemo(() => labels.reduce<Record<string, LabelInfo>>((acc, label) => {
     acc[label.id] = label;
@@ -435,6 +437,13 @@ const App: React.FC = () => {
     setThemeName((prev) => (prev === 'dark' ? 'sunset' : 'dark'));
   }, []);
 
+  const pushNotification = useCallback((message: string) => {
+    setNotifications((prev) => {
+      const next = [message, ...prev];
+      return next.slice(0, 5);
+    });
+  }, []);
+
   const handleSelectionToggle = useCallback(() => {
     setSelectionMode((prev) => !prev);
     setSelectedTaskIds(new Set());
@@ -474,7 +483,8 @@ const App: React.FC = () => {
         }
       }
     });
-  }, [updateBoard]);
+    pushNotification(`Скопирована задача "${original.title}"`);
+  }, [pushNotification, updateBoard]);
 
   const handleToggleComplete = useCallback((taskId: string) => {
     updateBoard((draft) => {
@@ -524,16 +534,18 @@ const App: React.FC = () => {
     link.download = 'tasks-board.json';
     link.click();
     URL.revokeObjectURL(url);
-  }, [board]);
+    pushNotification('Экспортирован JSON доски');
+  }, [board, pushNotification]);
 
   const handleImportBoard = useCallback((raw: string) => {
     try {
       const parsed = JSON.parse(raw) as BoardState;
       updateBoard(() => parsed);
+      pushNotification('Импортировано состояние доски');
     } catch (error) {
       console.warn('Не удалось импортировать доску', error);
     }
-  }, [updateBoard]);
+  }, [pushNotification, updateBoard]);
 
   const handleArchiveDone = useCallback(() => {
     updateBoard((draft) => {
@@ -541,12 +553,17 @@ const App: React.FC = () => {
       if (!doneColumn) {
         return;
       }
+      const before = doneColumn.tasks.length;
       doneColumn.tasks = doneColumn.tasks.filter((task) => {
         const daysGap = differenceInCalendarDays(new Date(), new Date(task.deadline));
         return daysGap <= ARCHIVE_THRESHOLD_DAYS;
       });
+      const removed = before - doneColumn.tasks.length;
+      if (removed > 0) {
+        pushNotification(`Архивировано ${removed} задач из Done`);
+      }
     });
-  }, [updateBoard]);
+  }, [pushNotification, updateBoard]);
 
   const handleRenameColumn = useCallback((columnId: string, title: string) => {
     updateBoard((draft) => {
@@ -568,11 +585,12 @@ const App: React.FC = () => {
         if (task) {
           task.reminderAt = null;
           task.history.push(createHistoryEntry('Напоминание закрыто'));
+          pushNotification(`Напоминание снято для "${task.title}"`);
           break;
         }
       }
     });
-  }, [updateBoard]);
+  }, [pushNotification, updateBoard]);
 
   const handleTogglePin = useCallback((taskId: string) => {
     updateBoard((draft) => {
@@ -581,11 +599,12 @@ const App: React.FC = () => {
         if (task) {
           task.pinned = !task.pinned;
           task.history.push(createHistoryEntry(task.pinned ? 'Закреплено' : 'Откреплено'));
+          pushNotification(task.pinned ? `Закреплена задача "${task.title}"` : `Откреплена задача "${task.title}"`);
           break;
         }
       }
     });
-  }, [updateBoard]);
+  }, [pushNotification, updateBoard]);
 
   const handleBulkComplete = useCallback(() => {
     if (selectedTaskIds.size === 0) {
@@ -602,7 +621,8 @@ const App: React.FC = () => {
       });
     });
     setSelectedTaskIds(new Set());
-  }, [selectedTaskIds, updateBoard]);
+    pushNotification('Групповое завершение задач выполнено');
+  }, [pushNotification, selectedTaskIds, updateBoard]);
 
   const handleBulkUnblock = useCallback(() => {
     if (selectedTaskIds.size === 0) {
@@ -619,7 +639,8 @@ const App: React.FC = () => {
       });
     });
     setSelectedTaskIds(new Set());
-  }, [selectedTaskIds, updateBoard]);
+    pushNotification('Блокировки сняты для выбранных задач');
+  }, [pushNotification, selectedTaskIds, updateBoard]);
 
   const handleClearSelection = useCallback(() => {
     setSelectedTaskIds(new Set());
@@ -640,6 +661,7 @@ const App: React.FC = () => {
     setCompactMode(false);
     setSelectionMode(false);
     setSelectedTaskIds(new Set());
+    setNotifications([]);
     setModalTaskId(null);
     setDraftTask(null);
     setIsCreating(false);
@@ -667,8 +689,9 @@ const App: React.FC = () => {
         }
       }
     });
+    pushNotification(isCreating ? `Добавлена задача "${updatedTask.title}"` : `Обновлена задача "${updatedTask.title}"`);
     handleModalClose();
-  }, [handleModalClose, isCreating, updateBoard]);
+  }, [handleModalClose, isCreating, pushNotification, updateBoard]);
 
   const handleCreateTask = useCallback(() => {
     const newTask: TaskItem = {
@@ -747,6 +770,7 @@ const App: React.FC = () => {
         <LabelLegend labels={labels} counts={labelCounts} />
         {pinnedTasks.length > 0 && <PinnedTasksPanel tasks={pinnedTasks} onOpen={handleTaskClick} />}
         <WatchersPanel watchers={watcherStats} />
+        {notifications.length > 0 && <NotificationList items={notifications} />}
         <WatcherFilterRow>
           <span>Фильтр по наблюдателю:</span>
           <WatcherSelect value={watcherFilter ?? ''} onChange={(event) => handleWatcherFilterChange(event.target.value)}>
