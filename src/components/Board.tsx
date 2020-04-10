@@ -21,6 +21,7 @@ interface BoardProps {
   onMoveColumn?: (columnId: string, direction: 'left' | 'right') => void;
   searchQuery?: string;
   onTogglePin?: (taskId: string) => void;
+  onSnoozeReminder?: (taskId: string) => void;
 }
 
 const BoardShell = styled.div`
@@ -48,6 +49,7 @@ export const Board: React.FC<BoardProps> = ({
   onMoveColumn,
   searchQuery,
   onTogglePin,
+  onSnoozeReminder,
 }) => (
   <BoardShell>
     {columns.map((column) => (
@@ -70,6 +72,7 @@ export const Board: React.FC<BoardProps> = ({
         onMove={onMoveColumn}
         searchQuery={searchQuery}
         onTogglePin={onTogglePin}
+        onSnoozeReminder={onSnoozeReminder}
       />
     ))}
   </BoardShell>

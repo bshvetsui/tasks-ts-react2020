@@ -592,6 +592,22 @@ const App: React.FC = () => {
     });
   }, [pushNotification, updateBoard]);
 
+  const handleSnoozeReminder = useCallback((taskId: string) => {
+    updateBoard((draft) => {
+      for (const column of draft.columns) {
+        const task = column.tasks.find((item) => item.id === taskId);
+        if (task && task.reminderAt) {
+          const date = new Date(task.reminderAt);
+          date.setDate(date.getDate() + 1);
+          task.reminderAt = date.toISOString();
+          task.history.push(createHistoryEntry('Напоминание сдвинуто'));
+          pushNotification(`Напоминание перенесено: "${task.title}"`);
+          break;
+        }
+      }
+    });
+  }, [pushNotification, updateBoard]);
+
   const handleTogglePin = useCallback((taskId: string) => {
     updateBoard((draft) => {
       for (const column of draft.columns) {
@@ -838,6 +854,7 @@ const App: React.FC = () => {
             onMoveColumn={handleMoveColumn}
             searchQuery={normalizedQuery}
             onTogglePin={handleTogglePin}
+            onSnoozeReminder={handleSnoozeReminder}
           />
         </DragDropContext>
         {activeTask && (

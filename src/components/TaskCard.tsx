@@ -26,6 +26,7 @@ interface TaskCardProps {
   onSelectChange?: (taskId: string) => void;
   searchQuery?: string;
   onTogglePin?: (taskId: string) => void;
+  onSnoozeReminder?: (taskId: string) => void;
 }
 
 const CardShell = styled.div<{ $isDragging: boolean; $dimmed: boolean; $priority: Priority; $compact: boolean }>`
@@ -154,6 +155,9 @@ const ReminderNote = styled.div`
   font-size: 11px;
   color: ${({ theme }) => theme.colors.textMuted};
   margin-top: 4px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
 `;
 
 const ActionRow = styled.div`
@@ -211,6 +215,7 @@ const TaskCardComponent: React.FC<TaskCardProps> = ({
   onSelectChange,
   searchQuery,
   onTogglePin,
+  onSnoozeReminder,
 }) => {
   const formattedDeadline = format(new Date(task.deadline), 'd MMM', { locale: ru });
   const overdue = isPast(new Date(task.deadline));
@@ -304,7 +309,22 @@ const TaskCardComponent: React.FC<TaskCardProps> = ({
               {dueSoon && <DueSoonBadge>Скоро</DueSoonBadge>}
             </DeadlineGroup>
           </MetaRow>
-          {reminderLabel && <ReminderNote>Напомнить: {reminderLabel}</ReminderNote>}
+          {reminderLabel && (
+            <ReminderNote>
+              <span>Напомнить: {reminderLabel}</span>
+              {onSnoozeReminder && (
+                <SnoozeButton
+                  type="button"
+                  onClick={(event) => {
+                    event.stopPropagation();
+                    onSnoozeReminder(task.id);
+                  }}
+                >
+                  +1 день
+                </SnoozeButton>
+              )}
+            </ReminderNote>
+          )}
         </CardShell>
       )}
     </Draggable>
@@ -312,3 +332,12 @@ const TaskCardComponent: React.FC<TaskCardProps> = ({
 };
 
 export const TaskCard = React.memo(TaskCardComponent);
+const SnoozeButton = styled.button`
+  border-radius: 8px;
+  border: 1px solid ${({ theme }) => theme.colors.border};
+  background: transparent;
+  color: ${({ theme }) => theme.colors.textMuted};
+  padding: 2px 6px;
+  font-size: 10px;
+  cursor: pointer;
+`;

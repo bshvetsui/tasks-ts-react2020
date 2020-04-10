@@ -22,6 +22,7 @@ interface ColumnProps {
   onMove?: (columnId: string, direction: 'left' | 'right') => void;
   searchQuery?: string;
   onTogglePin?: (taskId: string) => void;
+  onSnoozeReminder?: (taskId: string) => void;
 }
 
 const ColumnShell = styled.div<{ $dimmed: boolean }>`
@@ -111,6 +112,7 @@ export const Column: React.FC<ColumnProps> = ({
   onMove,
   searchQuery,
   onTogglePin,
+  onSnoozeReminder,
 }) => (
   <ColumnShell $dimmed={!focused}>
     <ColumnHeader>
@@ -172,6 +174,7 @@ export const Column: React.FC<ColumnProps> = ({
                 onSelectChange={onToggleSelect}
                 searchQuery={searchQuery}
                 onTogglePin={onTogglePin}
+                onSnoozeReminder={onSnoozeReminder}
               />
             ))}
             {provided.placeholder}
