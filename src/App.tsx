@@ -437,6 +437,10 @@ const App: React.FC = () => {
     setThemeName((prev) => (prev === 'dark' ? 'sunset' : 'dark'));
   }, []);
 
+  const handleWatcherChipSelect = useCallback((name: string) => {
+    setWatcherFilter(name);
+  }, []);
+
   const pushNotification = useCallback((message: string) => {
     setNotifications((prev) => {
       const next = [message, ...prev];
@@ -785,7 +789,7 @@ const App: React.FC = () => {
         <LabelFilter labels={labels} selected={selectedLabels} onToggle={handleLabelToggle} />
         <LabelLegend labels={labels} counts={labelCounts} />
         {pinnedTasks.length > 0 && <PinnedTasksPanel tasks={pinnedTasks} onOpen={handleTaskClick} />}
-        <WatchersPanel watchers={watcherStats} />
+        <WatchersPanel watchers={watcherStats} onSelect={handleWatcherChipSelect} />
         {notifications.length > 0 && <NotificationList items={notifications} />}
         <WatcherFilterRow>
           <span>Фильтр по наблюдателю:</span>
