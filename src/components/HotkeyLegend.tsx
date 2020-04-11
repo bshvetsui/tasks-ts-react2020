@@ -47,6 +47,7 @@ export const HotkeyLegend: React.FC<HotkeyLegendProps> = ({ onClose }) => (
         <li>N — создать задачу</li>
         <li>Esc — закрыть модальные окна</li>
         <li>? — открыть эту подсказку</li>
+        <li>S — включить выбор задач</li>
       </List>
       <CloseButton type="button" onClick={onClose}>
         Закрыть

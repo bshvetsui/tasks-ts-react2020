@@ -98,6 +98,7 @@ const keyMap = {
   NEW_TASK: 'n',
   CLOSE_MODAL: ['esc'],
   SHOW_HELP: ['?'],
+  TOGGLE_SELECTION: ['s'],
 };
 
 const DEFAULT_LIMITS: Record<string, number> = {
@@ -761,7 +762,8 @@ const App: React.FC = () => {
     NEW_TASK: () => handleCreateTask(),
     CLOSE_MODAL: () => handleModalClose(),
     SHOW_HELP: () => setShowHotkeys(true),
-  }), [handleCreateTask, handleModalClose]);
+    TOGGLE_SELECTION: () => handleSelectionToggle(),
+  }), [handleCreateTask, handleModalClose, handleSelectionToggle]);
 
   const activeTheme = themeName === 'dark' ? darkTheme : sunsetTheme;
 
