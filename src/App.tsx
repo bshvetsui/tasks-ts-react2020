@@ -787,7 +787,7 @@ const App: React.FC = () => {
         </Header>
         <SummaryBar metrics={metrics} />
         <HealthPanel blocked={boardHealth.blocked} overdue={boardHealth.overdue} pinned={pinnedTasks.length} />
-        <SearchInput value={searchQuery} onChange={setSearchQuery} />
+        <SearchInput value={searchQuery} onChange={setSearchQuery} onClear={() => setSearchQuery('')} />
         <LabelFilter labels={labels} selected={selectedLabels} onToggle={handleLabelToggle} />
         <LabelLegend labels={labels} counts={labelCounts} />
         {pinnedTasks.length > 0 && <PinnedTasksPanel tasks={pinnedTasks} onOpen={handleTaskClick} />}
