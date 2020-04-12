@@ -1,5 +1,4 @@
 import { createGlobalStyle } from 'styled-components';
-import { darkTheme } from './themes';
 
 export const GlobalStyle = createGlobalStyle`
   *, *::before, *::after {

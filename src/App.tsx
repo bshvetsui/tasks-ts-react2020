@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { ThemeProvider } from 'styled-components';
+import { GlobalStyle } from './styles/global';
 import { differenceInCalendarDays, isPast } from 'date-fns';
 import styled from 'styled-components';
 import { DragDropContext, DropResult } from 'react-beautiful-dnd';
@@ -771,6 +772,7 @@ const App: React.FC = () => {
     <ThemeProvider theme={activeTheme}>
       <HotKeys keyMap={keyMap} handlers={handlers} allowChanges>
         <Page>
+          <GlobalStyle />
         <Header>
           <TitleRow>
             <Title>Task Board</Title>
